@@ -94,6 +94,9 @@ async function main() {
       crystalSlots: [...crystalsContainer.querySelectorAll('[data-chapter]')].map(e => Number(e.dataset.chapter)),
       starSlots: [...starsContainer.querySelectorAll('[data-chapter]')].map(e => Number(e.dataset.chapter)),
       sunSlots: [...sunsContainer.querySelectorAll('[data-chapter]')].map(e => Number(e.dataset.chapter)),
+      adventureTexts: Object.values(stories).slice(12).concat(Object.values(celebrationTexts).slice(12)),
+      adventureIntros: [13, 25, 37].map(n => stories[n]),
+      gardenChapters: Object.values(stories).slice(24, 36),
       newStories: Object.values(stories).slice(24).map(s => s.trim().split(/\\s+/).length)
     })`);
     const ids = Array.from({ length: 48 }, (_, i) => i + 1);
@@ -106,6 +109,11 @@ async function main() {
     assert.deepEqual(data.crystalSlots, data.crystals);
     assert.deepEqual(data.starSlots, data.stars);
     assert.deepEqual(data.sunSlots, data.suns);
+    assert.ok(data.adventureTexts.every(text => !/\bLina\b/.test(text)), 'Louise replaces Lina in the adventures');
+    assert.ok(data.adventureIntros.every(text => /Julia/.test(text) && /zus Louise/.test(text) && /Noor/.test(text)));
+    assert.match(data.adventureIntros[0], /Louise was een jaar ouder dan Julia/);
+    assert.match(data.gardenChapters[0], /Bommie, de oma van Julia en Louise/);
+    assert.ok(data.gardenChapters.filter(text => /\bBommie\b/.test(text)).length >= 4);
     assert.ok(data.newStories.every(count => count >= 40 && count <= 85), 'New chapters should be short');
 
     await evaluate("localStorage.setItem(STORAGE_KEY, JSON.stringify([15, 17, 19, 21, 22, 24])); location.reload()");
