@@ -157,7 +157,7 @@ async function main() {
     assert.ok(data.crystalChapters.filter(text => /\bElena\b/.test(text)).length >= 3);
     assert.match(data.gardenChapters[0], /nichtje Elena/);
     assert.equal((data.spainChapters[0].match(/\bElena\b/g) || []).length, 1);
-    assert.match(data.adventureIntros[0], /Louise was een jaar ouder dan Julia/);
+    assert.match(data.adventureIntros[0], /Louise is een jaar ouder dan haar zus Julia/);
     assert.match(data.gardenChapters[0], /oma Bommie/);
     assert.match(data.gardenChapters[0], /sliepen met mama op het gelijkvloers/);
     assert.match(data.gardenChapters[0], /Papa werkte aan hun slaapkamer/);
@@ -166,10 +166,10 @@ async function main() {
       assert.match(data.spainChapters[0], new RegExp(`\\b${name}\\b`));
       assert.ok(data.spainChapters.filter(text => new RegExp(`\\b${name}\\b`).test(text)).length >= 3);
     }
-    assert.match(data.spainChapters[0], /PePeRu woonde in Andalusië/);
-    assert.match(data.spainChapters[0], /opa van alle vijf/);
+    assert.match(data.spainChapters[0], /PePeRu woont in Andalusië/);
+    assert.match(data.spainChapters[0], /Hij is de opa van alle vijf/);
     assert.match(data.spainChapters[0], /sportieve pet achterstevoren, de klep naar achteren/);
-    assert.match(data.spainChapters[0], /Vooraan piepte een grijze haarlok/);
+    assert.match(data.spainChapters[0], /Vooraan piept een grijze haarlok/);
     assert.match(data.spainChapters[2], /man met een pet achterstevoren/);
     assert.match(data.spainChapters[10], /pet met de klep naar achteren.*grijze haarlok/);
     assert.match(data.spainChapters[0], /De kinderen kwamen hem bezoeken/);
@@ -191,6 +191,11 @@ async function main() {
       assert.match(data.concertChapters[0], new RegExp(`\\b${name}\\b`));
       assert.ok(data.concertChapters.filter(text => new RegExp(`\\b${name}\\b`).test(text)).length >= 3);
     }
+    assert.match(data.concertChapters[0], /Bommie is de oma van Julia, Louise, Elena, Robbe en Jaro/);
+    assert.match(data.concertChapters[0], /Ze is sopraan: zij zingt met een hoge stem/);
+    assert.match(data.concertChapters[0], /Het koor zou al gauw een belangrijk concert in Leuven geven/);
+    assert.match(data.concertChapters[4], /Het concert zou al gauw beginnen/);
+    assert.match(data.gardenChapters[8], /Het was een vuurvliegje.*Zijn lichtje was bijna uit.*Julia nam het zacht/);
     assert.ok(data.newStories.every(count => count >= 40 && count <= 85), 'New chapters should be short');
 
     await evaluate("localStorage.setItem(STORAGE_KEY, JSON.stringify([15, 17, 19, 21, 22, 24])); location.reload()");
