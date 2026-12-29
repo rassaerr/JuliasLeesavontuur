@@ -149,6 +149,8 @@ async function main() {
       assert.match(data.spainChapters[0], new RegExp(`\\b${name}\\b`));
       assert.ok(data.spainChapters.filter(text => new RegExp(`\\b${name}\\b`).test(text)).length >= 3);
     }
+    assert.match(data.spainChapters[0], /PePeRu woonde in Andalusië/);
+    assert.match(data.spainChapters[0], /De kinderen kwamen hem bezoeken/);
     assert.match(data.spainChapters[7], /Bommie/);
     assert.ok(data.adventureTexts.every(text => !/mama van (Robbe en Jaro|Jaro en Robbe)/.test(text)));
     for (const name of ['Robbe', 'Jaro', 'Elena', 'Julia', 'Louise']) {
