@@ -498,6 +498,9 @@
       <button id="tab2Btn" class="tab-btn" role="tab" aria-selected="false">
         💎 Het Geheim van de 6 Lichtkristallen (13–24)
       </button>
+      <button id="tab3Btn" class="tab-btn" role="tab" aria-selected="false">
+        ⭐ De Tuin van de Wensboom (25–36)
+      </button>
     </div>
 
     <!-- Crystal Progress Bar (shown on Tab 2) -->
@@ -511,7 +514,21 @@
         <div class="crystal-slot" data-chapter="22" title="Kristal 5 (hoofdstuk 22)">💎</div>
         <div class="crystal-slot" data-chapter="24" title="Kristal 6 (hoofdstuk 24)">💎</div>
       </div>
-      <button id="resetProgressBtn" class="reset-progress-btn" title="Wis opgeslagen voortgang">Wis voortgang</button>
+      <button id="resetProgressBtn" class="reset-progress-btn" title="Wis alle uitgelezen verhalen en beloningen">Wis alle voortgang</button>
+    </div>
+
+    <!-- Star Progress Bar (shown on Tab 3) -->
+    <div id="starBar" class="crystal-bar" aria-label="Voortgang toversterren">
+      <span class="crystal-label" id="starLabel">Toversterren: 0 / 6</span>
+      <div class="crystals" id="starsContainer">
+        <div class="crystal-slot" data-chapter="26" title="Ster 1 (hoofdstuk 26)">⭐</div>
+        <div class="crystal-slot" data-chapter="28" title="Ster 2 (hoofdstuk 28)">⭐</div>
+        <div class="crystal-slot" data-chapter="30" title="Ster 3 (hoofdstuk 30)">⭐</div>
+        <div class="crystal-slot" data-chapter="32" title="Ster 4 (hoofdstuk 32)">⭐</div>
+        <div class="crystal-slot" data-chapter="34" title="Ster 5 (hoofdstuk 34)">⭐</div>
+        <div class="crystal-slot" data-chapter="36" title="Ster 6 (hoofdstuk 36)">⭐</div>
+      </div>
+      <button id="resetStarProgressBtn" class="reset-progress-btn" title="Wis alle uitgelezen verhalen en beloningen">Wis alle voortgang</button>
     </div>
 
     <!-- Story Buttons Grid -->
@@ -564,7 +581,7 @@
       .filter(line => line)
       .join(' ');
 
-    // Alle 24 verhalen: 1–12 losse verhalen, 13–24 doorlopende verhaallijn
+    // Losse verhalen en twee avonturen van elk twaalf hoofdstukken
     const stories = {
       // --- Losse verhalen (1–12) ---
       1: clean(`Luna zat in haar geheime clubhuis en keek naar haar laptop.
@@ -724,7 +741,80 @@
         De klok tikte weer rustig.
         Op het scherm stond: “Goed gedaan, Supermeiden!”
         Julia keek blij naar Noor en Lina.
-        Samen hadden ze alle zes de kristallen gevonden.`)
+        Samen hadden ze alle zes de kristallen gevonden.`),
+
+      // --- De Tuin van de Wensboom (25–36) ---
+      25: clean(`Julia vond een groen blad op haar vensterbank.
+        Op het blad stond: “Kom naar de tovertuin van de Wensboom.”
+        Julia liet het aan Noor en Lina zien. “Een tuin vol toverkunst?”
+        Op de achterkant stond een kaart. De meiden volgden het pad naar een oude poort.
+        Toen Julia erop tikte, ging de poort vanzelf open.`),
+      26: clean(`Achter de poort wachtte tuinjuf Fien.
+        “Welkom bij jullie eerste les tuinmagie!
+        De wensboom slaapt. Met zes toversterren kunnen we hem wekken.”
+        “Hoe vinden we die?” vroeg Lina.
+        “De tuin geeft je een ster als je iemand helpt,” zei Fien.
+        Net toen viel haar zak met zaadjes om.
+        De meiden raapten alles op. Een gouden ster verscheen boven hun hoofd!`),
+      27: clean(`De vriendinnen liepen verder tussen hoge bloemen.
+        Plots hoorden ze een zacht gezoem. Een bij zat vast tussen twee takjes.
+        “Ik kan er niet uit,” zoemde ze.
+        Noor wilde haar helpen, maar de takjes zaten stevig vast.
+        Julia zag een klein gietertje naast het pad staan.
+        “Misschien helpt wat water,” zei ze.`),
+      28: clean(`Julia goot wat water bij de droge takjes.
+        “Zacht en groen!” zei ze. De takjes werden zacht.
+        Lina boog ze heel voorzichtig opzij.
+        De bij vloog er blij tussendoor. “Dank jullie wel!”
+        Ze wees met haar pootje naar de lucht.
+        Daar verscheen de tweede toverster.
+        “Nog vier te gaan,” zei Noor.`),
+      29: clean(`Bij een beek zat een kleine kikker op een steen.
+        Aan de overkant stond zijn mama. Het water was te breed om te springen.
+        “Ik wil naar mama,” kwaakte de kikker.
+        De meiden zochten naar een manier om hem te helpen.
+        Lina zag platte stenen naast het water liggen.
+        “Daar kunnen we een pad mee maken,” zei ze.`),
+      30: clean(`Samen legden de meiden de stenen in het water.
+        De kleine kikker sprong van steen naar steen.
+        Aan de overkant gaf zijn mama hem een dikke knuffel.
+        “Kijk eens!” riep Julia. Boven het water straalde een derde ster.
+        De vriendinnen namen de ster mee en liepen verder.`),
+      31: clean(`Op een open plek stond een mol naar een boom te kijken.
+        “Mijn ballon zit vast,” zei ze.
+        Tussen de takken zagen de meiden een rode ballon.
+        Hij hing veel te hoog om erbij te kunnen.
+        Noor vond een lange stok. Aan het eind maakte ze haar sjaal vast.
+        “Zo kan ik hem misschien naar beneden halen,” zei ze.`),
+      32: clean(`Heel rustig schoof Noor de sjaal onder het touwtje.
+        Julia en Lina hielpen de stok omhoog te houden.
+        Samen haalden ze de ballon uit de boom.
+        De mol pakte het touwtje. “Dank je! Deze is voor mijn zus.”
+        Toen sprong er een vierde ster uit de bloemen.`),
+      33: clean(`Het werd al wat donker in de tuin.
+        Onder een blad zagen de meiden een klein lichtje.
+        Het was een vuurvliegje. “Ik ben mijn mama kwijt,” zei ze.
+        Haar lichtje was bijna uit. Ze was moe van het zoeken.
+        Julia nam haar zacht in haar hand.
+        “Wij helpen je,” zei ze. “We zoeken samen.”`),
+      34: clean(`De meiden volgden kleine lichtjes tussen de planten.
+        Bij een struik vloog een grote vuurvlieg heen en weer.
+        “Mama!” riep het kleine vliegje.
+        Het vloog naar haar toe en straalde weer helder.
+        Boven de struik verscheen de vijfde ster.
+        “Nog één ster,” fluisterde Lina.`),
+      35: clean(`De vriendinnen kwamen bij de wensboom. Hij stond heel stil.
+        In zijn stam zaten zes plekjes in de vorm van een ster.
+        Julia telde hun sterren. “We hebben er vijf.”
+        Toen hoorden ze een zucht bij de boom.
+        Daar stond Fien met een lege gieter. De jonge plantjes hingen slap.
+        “Ik moet water halen,” zei ze.`),
+      36: clean(`De meiden liepen met Fien naar de beek.
+        Samen vulden ze de gieter en gaven de plantjes water.
+        Tussen de bladeren verscheen de zesde ster!
+        De vriendinnen zetten alle sterren in de stam.
+        De wensboom schudde zijn takken en begon zacht te zingen.
+        “Doe maar een wens,” zei Fien. De meiden lachten naar elkaar.`)
     };
 
     const storyMeta = {
@@ -752,7 +842,20 @@
       21: { title: "Het putje (Kristal 4)", icon: "🧲", color: "roze" },
       22: { title: "De watertoren (Kristal 5)", icon: "🗼", color: "mint" },
       23: { title: "De fontein", icon: "⛲", color: "lila" },
-      24: { title: "Missie geslaagd! (Kristal 6)", icon: "✨", color: "roze" }
+      24: { title: "Missie geslaagd! (Kristal 6)", icon: "✨", color: "roze" },
+
+      25: { title: "Het groene blad", icon: "🍃", color: "mint" },
+      26: { title: "De tuinjuf (Ster 1)", icon: "🌱", color: "lila" },
+      27: { title: "De bij", icon: "🐝", color: "roze" },
+      28: { title: "Zachte takjes (Ster 2)", icon: "🌿", color: "mint" },
+      29: { title: "De kleine kikker", icon: "🐸", color: "lila" },
+      30: { title: "Het stenen pad (Ster 3)", icon: "💧", color: "roze" },
+      31: { title: "De rode ballon", icon: "🎈", color: "mint" },
+      32: { title: "Een lange stok (Ster 4)", icon: "🌳", color: "lila" },
+      33: { title: "Het kleine lichtje", icon: "✨", color: "roze" },
+      34: { title: "Weer samen (Ster 5)", icon: "🌟", color: "mint" },
+      35: { title: "De wensboom", icon: "🌳", color: "lila" },
+      36: { title: "Doe een wens (Ster 6)", icon: "⭐", color: "roze" }
     };
 
     const celebrationTexts = {
@@ -779,19 +882,38 @@
       21: "💎 Kristal 4 is veilig! Op naar de watertoren!",
       22: "💎 Kristal 5 straalt! Nog maar één te gaan!",
       23: "⚡ Het laatste kristal is vlakbij!",
-      24: "🏆 Alle 6 kristallen gered! Missie geslaagd, Supermeid!"
+      24: "🏆 Alle 6 kristallen gered! Missie geslaagd, Supermeid!",
+      25: "🍃 De poort is open! Op naar de tuin!",
+      26: "⭐ De eerste toverster is van jou!",
+      27: "🐝 Kunnen de meiden de bij helpen?",
+      28: "⭐ De bij is vrij! Je hebt de tweede ster!",
+      29: "🐸 Tijd om een pad te maken!",
+      30: "⭐ De kikker is bij zijn mama! Ster 3 is van jou!",
+      31: "🎈 Hoe halen ze de ballon uit de boom?",
+      32: "⭐ De ballon is terug! Je hebt ster 4!",
+      33: "✨ Samen zoeken ze mama vuurvlieg!",
+      34: "⭐ De vuurvliegjes zijn samen! Ster 5 is van jou!",
+      35: "🌳 Nog één ster voor de wensboom!",
+      36: "🏆 Alle 6 toversterren gevonden! Doe een wens!"
     };
 
     const CRYSTAL_CHAPTERS = [15, 17, 19, 21, 22, 24];
+    const STAR_CHAPTERS = [26, 28, 30, 32, 34, 36];
     const STORAGE_KEY = 'julia_leesavontuur_progress_v1';
 
     // DOM Elements
     const tab1Btn = document.getElementById('tab1Btn');
     const tab2Btn = document.getElementById('tab2Btn');
+    const tab3Btn = document.getElementById('tab3Btn');
+    const tabButtons = [tab1Btn, tab2Btn, tab3Btn];
     const crystalBar = document.getElementById('crystalBar');
     const crystalLabel = document.getElementById('crystalLabel');
     const crystalsContainer = document.getElementById('crystalsContainer');
+    const starBar = document.getElementById('starBar');
+    const starLabel = document.getElementById('starLabel');
+    const starsContainer = document.getElementById('starsContainer');
     const resetProgressBtn = document.getElementById('resetProgressBtn');
+    const resetStarProgressBtn = document.getElementById('resetStarProgressBtn');
     const storyGrid = document.getElementById('storyGrid');
     const storyEl = document.getElementById('story');
     const storyBadge = document.getElementById('storyBadge');
@@ -809,7 +931,7 @@
     const resetBtn = document.getElementById('resetBtn');
 
     // State
-    let activeTab = 1; // 1 = stories 1-12, 2 = stories 13-24
+    let activeTab = 1;
     let currentStory = 1;
     let chars = [];
     let nextIndex = 0;
@@ -837,9 +959,9 @@
       }
     }
 
-    function updateCrystalUI(justUnlockedNr = null) {
+    function updateRewardBar(container, label, name, justUnlockedNr) {
       let count = 0;
-      const slots = crystalsContainer.querySelectorAll('.crystal-slot');
+      const slots = container.querySelectorAll('.crystal-slot');
       slots.forEach(slot => {
         const ch = parseInt(slot.dataset.chapter, 10);
         const unlocked = completedChapters.has(ch);
@@ -853,13 +975,18 @@
           }
         }
       });
-      crystalLabel.textContent = `Lichtkristallen: ${count} / 6`;
+      label.textContent = `${name}: ${count} / ${slots.length}`;
+    }
+
+    function updateRewardsUI(justUnlockedNr = null) {
+      updateRewardBar(crystalsContainer, crystalLabel, 'Lichtkristallen', justUnlockedNr);
+      updateRewardBar(starsContainer, starLabel, 'Toversterren', justUnlockedNr);
     }
 
     function renderStoryButtons() {
       storyGrid.innerHTML = '';
-      const start = activeTab === 1 ? 1 : 13;
-      const end = activeTab === 1 ? 12 : 24;
+      const start = (activeTab - 1) * 12 + 1;
+      const end = activeTab * 12;
 
       for (let nr = start; nr <= end; nr++) {
         const meta = storyMeta[nr];
@@ -878,14 +1005,16 @@
 
     function setTab(tabNr, autoLoadFirst = false) {
       activeTab = tabNr;
-      tab1Btn.classList.toggle('active', tabNr === 1);
-      tab1Btn.setAttribute('aria-selected', String(tabNr === 1));
-      tab2Btn.classList.toggle('active', tabNr === 2);
-      tab2Btn.setAttribute('aria-selected', String(tabNr === 2));
+      tabButtons.forEach((button, index) => {
+        const selected = index + 1 === tabNr;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-selected', String(selected));
+      });
       crystalBar.classList.toggle('visible', tabNr === 2);
+      starBar.classList.toggle('visible', tabNr === 3);
 
       if (autoLoadFirst) {
-        const firstNr = tabNr === 1 ? 1 : 13;
+        const firstNr = (tabNr - 1) * 12 + 1;
         loadStory(firstNr);
       } else {
         renderStoryButtons();
@@ -910,12 +1039,9 @@
       currentStory = nr;
 
       // Sync tab if navigating across boundary
-      const desiredTab = nr <= 12 ? 1 : 2;
+      const desiredTab = Math.ceil(nr / 12);
       if (activeTab !== desiredTab) {
-        activeTab = desiredTab;
-        tab1Btn.classList.toggle('active', activeTab === 1);
-        tab2Btn.classList.toggle('active', activeTab === 2);
-        crystalBar.classList.toggle('visible', activeTab === 2);
+        setTab(desiredTab);
       }
 
       storyEl.innerHTML = '';
@@ -975,23 +1101,23 @@
       updateProgressBar();
       updateInfo('Hoera! Alle lettertjes zijn opgegeten. 🎉');
 
-      const wasCrystalUnlocked = completedChapters.has(currentStory);
+      const wasCompleted = completedChapters.has(currentStory);
       completedChapters.add(currentStory);
       saveCompleted();
 
-      const unlockedNow = CRYSTAL_CHAPTERS.includes(currentStory) && !wasCrystalUnlocked
+      const unlockedNow = [...CRYSTAL_CHAPTERS, ...STAR_CHAPTERS].includes(currentStory) && !wasCompleted
         ? currentStory
         : null;
-      updateCrystalUI(unlockedNow);
+      updateRewardsUI(unlockedNow);
       renderStoryButtons();
 
       celebrationMsg.textContent = celebrationTexts[currentStory] || '🎉 Goed gedaan!';
-      if (currentStory < 24) {
+      if (currentStory !== 24 && currentStory !== 36) {
         nextStoryBtn.style.display = 'inline-block';
         nextStoryBtn.textContent = `Volgend verhaal (${currentStory + 1}) →`;
       } else {
         nextStoryBtn.style.display = 'inline-block';
-        nextStoryBtn.textContent = 'Terug naar verhaal 1 ↺';
+        nextStoryBtn.textContent = `Terug naar verhaal ${currentStory === 24 ? 1 : 25} ↺`;
       }
       celebrationBanner.classList.add('visible');
 
@@ -1136,20 +1262,23 @@
     // Event Listeners
     tab1Btn.addEventListener('click', () => setTab(1, true));
     tab2Btn.addEventListener('click', () => setTab(2, true));
+    tab3Btn.addEventListener('click', () => setTab(3, true));
 
-    resetProgressBtn.addEventListener('click', () => {
+    function resetProgress() {
       completedChapters.clear();
       saveCompleted();
-      updateCrystalUI();
+      updateRewardsUI();
       renderStoryButtons();
-    });
+    }
+    resetProgressBtn.addEventListener('click', resetProgress);
+    resetStarProgressBtn.addEventListener('click', resetProgress);
 
     startBtn.addEventListener('click', start);
     pauseBtn.addEventListener('click', pause);
     resetBtn.addEventListener('click', reset);
 
     nextStoryBtn.addEventListener('click', () => {
-      const nextNr = currentStory < 24 ? currentStory + 1 : 1;
+      const nextNr = currentStory === 24 ? 1 : currentStory === 36 ? 25 : currentStory + 1;
       loadStory(nextNr);
     });
 
@@ -1179,7 +1308,7 @@
     });
 
     window.onload = () => {
-      updateCrystalUI();
+      updateRewardsUI();
       setTab(1, false);
       loadStory(1);
     };

@@ -1,0 +1,187 @@
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const { mkdtemp, readFile, rm } = require('node:fs/promises');
+const { join } = require('node:path');
+const { tmpdir } = require('node:os');
+const { pathToFileURL } = require('node:url');
+
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function main() {
+  const profile = await mkdtemp(join(tmpdir(), 'julia-reading-test-'));
+  const chrome = spawn(process.env.CHROME_BIN || 'google-chrome', [
+    '--headless=new', '--disable-gpu', '--no-first-run',
+    '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'
+  ], { stdio: 'ignore' });
+  let spawnError;
+  chrome.on('error', error => { spawnError = error; });
+  let ws;
+
+  try {
+    let port;
+    for (let i = 0; i < 100; i++) {
+      if (spawnError) throw spawnError;
+      if (chrome.exitCode !== null || chrome.signalCode !== null) {
+        throw new Error(`Chrome exited: ${chrome.exitCode ?? chrome.signalCode}`);
+      }
+      try {
+        port = (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0];
+        break;
+      } catch {
+        await delay(100);
+      }
+    }
+    assert.ok(port, 'Chrome did not start');
+    const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+    ws = new WebSocket(targets.find(target => target.type === 'page').webSocketDebuggerUrl);
+    await new Promise((resolve, reject) => {
+      ws.addEventListener('open', resolve, { once: true });
+      ws.addEventListener('error', reject, { once: true });
+    });
+
+    let id = 0;
+    const pending = new Map();
+    const exceptions = [];
+    ws.addEventListener('message', event => {
+      const message = JSON.parse(event.data);
+      if (message.method === 'Runtime.exceptionThrown') {
+        exceptions.push(message.params.exceptionDetails.text);
+      }
+      if (!message.id || !pending.has(message.id)) return;
+      const { resolve, reject } = pending.get(message.id);
+      pending.delete(message.id);
+      if (message.error) reject(new Error(message.error.message));
+      else resolve(message.result);
+    });
+    const send = (method, params = {}) => new Promise((resolve, reject) => {
+      const current = ++id;
+      pending.set(current, { resolve, reject });
+      ws.send(JSON.stringify({ id: current, method, params }));
+    });
+    const evaluate = async expression => {
+      const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+      if (result.exceptionDetails) {
+        throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
+      }
+      return result.result.value;
+    };
+    const waitFor = async expression => {
+      for (let i = 0; i < 100; i++) {
+        if (await evaluate(expression).catch(() => false)) return;
+        await delay(100);
+      }
+      throw new Error(`Timed out waiting for ${expression}`);
+    };
+    const setWidth = width => send('Emulation.setDeviceMetricsOverride', {
+      width, height: 900, deviceScaleFactor: 1, mobile: false
+    });
+
+    await send('Page.enable');
+    await send('Runtime.enable');
+    await send('Network.enable');
+    await send('Network.setBlockedURLs', { urls: ['https://*', 'http://*'] });
+    await setWidth(1440);
+    await send('Page.navigate', { url: pathToFileURL(join(__dirname, '..', 'index.html')).href });
+    await waitFor("document.readyState === 'complete' && document.querySelectorAll('.story-btn').length === 12");
+
+    const data = await evaluate(`({
+      ids: Object.keys(stories).map(Number),
+      meta: Object.keys(storyMeta).map(Number),
+      messages: Object.keys(celebrationTexts).map(Number),
+      crystals: CRYSTAL_CHAPTERS,
+      stars: STAR_CHAPTERS,
+      crystalSlots: [...crystalsContainer.querySelectorAll('[data-chapter]')].map(e => Number(e.dataset.chapter)),
+      starSlots: [...starsContainer.querySelectorAll('[data-chapter]')].map(e => Number(e.dataset.chapter)),
+      newStories: Object.values(stories).slice(24).map(s => s.trim().split(/\\s+/).length)
+    })`);
+    const ids = Array.from({ length: 36 }, (_, i) => i + 1);
+    assert.deepEqual(data.ids, ids);
+    assert.deepEqual(data.meta, ids);
+    assert.deepEqual(data.messages, ids);
+    assert.deepEqual(data.crystals, [15, 17, 19, 21, 22, 24]);
+    assert.deepEqual(data.stars, [26, 28, 30, 32, 34, 36]);
+    assert.deepEqual(data.crystalSlots, data.crystals);
+    assert.deepEqual(data.starSlots, data.stars);
+    assert.ok(data.newStories.every(count => count >= 40 && count <= 85), 'New chapters should be short');
+
+    await evaluate("localStorage.setItem(STORAGE_KEY, JSON.stringify([15, 17, 19, 21, 22, 24])); location.reload()");
+    await waitFor("document.readyState === 'complete' && document.querySelectorAll('.story-btn').length === 12");
+    await evaluate("tab2Btn.click()");
+    assert.equal(await evaluate("crystalLabel.textContent"), 'Lichtkristallen: 6 / 6');
+    await evaluate("tab3Btn.click()");
+    assert.equal(await evaluate("storyGrid.querySelectorAll('.story-btn').length"), 12);
+    assert.equal(await evaluate("starLabel.textContent"), 'Toversterren: 0 / 6');
+    assert.equal(await evaluate("storyBadge.textContent.includes('Verhaal 25')"), true);
+
+    await evaluate("speedSlider.value = '30'; speedSlider.dispatchEvent(new Event('input')); startBtn.click()");
+    await delay(300);
+    await evaluate("pauseBtn.click()");
+    const eaten = await evaluate("document.querySelectorAll('.char.eaten').length");
+    assert.ok(eaten > 0, 'Start should eat letters');
+    await delay(200);
+    assert.equal(await evaluate("document.querySelectorAll('.char.eaten').length"), eaten);
+    await evaluate("resetBtn.click()");
+    assert.equal(await evaluate("document.querySelectorAll('.char.eaten').length"), 0);
+
+    await evaluate("nextIndex = chars.length - 1; startBtn.click()");
+    await waitFor("celebrationBanner.classList.contains('visible')");
+    assert.equal(await evaluate("starLabel.textContent"), 'Toversterren: 0 / 6');
+
+    for (let i = 0; i < data.stars.length; i++) {
+      const chapter = data.stars[i];
+      await evaluate(`loadStory(${chapter}); nextIndex = chars.length - 1; startBtn.click()`);
+      await waitFor("celebrationBanner.classList.contains('visible')");
+      assert.equal(await evaluate("starLabel.textContent"), `Toversterren: ${i + 1} / 6`);
+      assert.equal(await evaluate(`starsContainer.querySelector('[data-chapter="${chapter}"]').classList.contains('just-unlocked')`), true);
+    }
+    await evaluate("loadStory(36); nextIndex = chars.length - 1; startBtn.click()");
+    await waitFor("celebrationBanner.classList.contains('visible')");
+    assert.equal(await evaluate("starLabel.textContent"), 'Toversterren: 6 / 6');
+    assert.equal(await evaluate("starsContainer.querySelector('[data-chapter=\"36\"]').classList.contains('just-unlocked')"), false);
+    assert.equal(await evaluate("nextStoryBtn.textContent"), 'Terug naar verhaal 25 ↺');
+    await evaluate("nextStoryBtn.click()");
+    assert.equal(await evaluate("storyBadge.textContent.includes('Verhaal 25')"), true);
+    assert.equal(await evaluate("tab3Btn.getAttribute('aria-selected')"), 'true');
+
+    await evaluate("location.reload()");
+    await waitFor("document.readyState === 'complete' && document.querySelectorAll('.story-btn').length === 12");
+    await evaluate("tab3Btn.click()");
+    assert.equal(await evaluate("starLabel.textContent"), 'Toversterren: 6 / 6');
+    await evaluate("tab2Btn.click()");
+    assert.equal(await evaluate("crystalLabel.textContent"), 'Lichtkristallen: 6 / 6');
+    await evaluate("loadStory(24); nextIndex = chars.length - 1; startBtn.click()");
+    await waitFor("celebrationBanner.classList.contains('visible')");
+    assert.equal(await evaluate("nextStoryBtn.textContent"), 'Terug naar verhaal 1 ↺');
+    await evaluate("nextStoryBtn.click()");
+    assert.equal(await evaluate("tab1Btn.getAttribute('aria-selected')"), 'true');
+    assert.equal(await evaluate("tab2Btn.getAttribute('aria-selected')"), 'false');
+    await evaluate("loadStory(12); nextIndex = chars.length - 1; startBtn.click()");
+    await waitFor("celebrationBanner.classList.contains('visible')");
+    await evaluate("nextStoryBtn.click()");
+    assert.equal(await evaluate("storyBadge.textContent.includes('Verhaal 13')"), true);
+    assert.equal(await evaluate("tab2Btn.getAttribute('aria-selected')"), 'true');
+
+    await setWidth(390);
+    await evaluate("tab3Btn.click()");
+    assert.equal(await evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), true);
+    await evaluate("resetStarProgressBtn.click()");
+    assert.equal(await evaluate("starLabel.textContent"), 'Toversterren: 0 / 6');
+    await evaluate("tab2Btn.click()");
+    assert.equal(await evaluate("crystalLabel.textContent"), 'Lichtkristallen: 0 / 6');
+    assert.deepEqual(await evaluate("JSON.parse(localStorage.getItem(STORAGE_KEY))"), []);
+    assert.deepEqual(exceptions, []);
+    console.log('Reading app: chapters, controls, rewards, saved progress, navigation and mobile layout passed.');
+  } finally {
+    if (ws) ws.close();
+    if (chrome.exitCode === null && chrome.signalCode === null && !spawnError) {
+      chrome.kill('SIGTERM');
+      await new Promise(resolve => chrome.once('exit', resolve));
+    }
+    await rm(profile, { recursive: true, force: true });
+  }
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
