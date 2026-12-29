@@ -174,12 +174,13 @@ async function main() {
       assert.match(data.congoChapters[0], new RegExp(`\\b${name}\\b`));
       assert.ok(data.congoChapters.filter(text => new RegExp(`\\b${name}\\b`).test(text)).length >= 3);
     }
-    assert.match(data.congoChapters[0], /Republiek Congo.*Brazzaville/);
+    assert.match(data.congoChapters[0], /Democratische Republiek Congo.*Kinshasa/);
     assert.match(data.congoChapters[0], /Met hun oma Bommie/);
     assert.match(data.congoChapters[3], /Bommie en de mama van Amina/);
     assert.ok(data.congoChapters.filter(text => /\bBommie\b/.test(text)).length >= 3);
-    assert.match(data.congoChapters[4], /Odzala-Kokoua/);
-    assert.match(data.congoChapters[5], /rivier Mambili/);
+    assert.match(data.congoChapters[4], /regenwoud/);
+    assert.match(data.congoChapters[5], /langs een rivier/);
+    assert.ok(data.allStoryTexts.every(text => !/\b(Brazzaville|Odzala-Kokoua|Mambili)\b/.test(text)));
     for (const name of ['Julia', 'Louise', 'Elena', 'Robbe', 'Jaro']) {
       assert.match(data.concertChapters[0], new RegExp(`\\b${name}\\b`));
       assert.ok(data.concertChapters.filter(text => new RegExp(`\\b${name}\\b`).test(text)).length >= 3);

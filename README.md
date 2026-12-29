@@ -1,11 +1,12 @@
 # JuliasLeesavontuur
 
-Een leesavontuur met Pac-Man, losse verhalen en vier avonturen van elk twaalf hoofdstukken:
+Een leesavontuur met Pac-Man, losse verhalen en vijf avonturen van elk twaalf hoofdstukken:
 
 - **Het Geheim van de 6 Lichtkristallen**: verzamel zes lichtkristallen.
 - **De Tuin van de Wensboom**: help anderen en verdien zes toversterren.
 - **Avontuur in Spanje**: zoek PePeRu en verzamel zes zonnetjes.
 - **De vijf in Congo**: maak een reisboek en verzamel zes fotostickers.
+- **Bommie zingt in Leuven**: help Bommie naar haar concert en verzamel zes muzieknoten.
 
 Kies zelf de leessnelheid en druk op Pauze als je meer tijd nodig hebt.
 Uitgelezen verhalen en beloningen worden in de browser opgeslagen. De knop
