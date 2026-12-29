@@ -4,388 +4,927 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Julia’s leesavontuur</title>
+  <!-- Load Google Font Inter & Fredoka for playful readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --accent-1: #f8b3d0;
+      --accent-1-dark: #e28fb4;
       --accent-2: #c59cf2;
+      --accent-2-dark: #a678df;
       --accent-3: #a0e8d9;
+      --accent-3-dark: #72cfbd;
       --card: #fff6fb;
       --pac: #fdd835;
+      --ink: #5a3c85;
+      --bg: #f6f0fa;
+    }
+
+    * {
+      box-sizing: border-box;
     }
 
     body {
-      font-family: sans-serif;
-      background: #f0f0f0;
-      padding: 20px;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(160deg, #fff2f8 0%, #f1eafd 50%, #e9fbf7 100%);
+      color: #463265;
+      margin: 0;
+      padding: 20px 14px 40px;
+      min-height: 100vh;
     }
 
     .container {
-      max-width: 720px;
-      margin: auto;
+      max-width: 780px;
+      margin: 0 auto;
     }
 
-    .controls .row {
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.8rem, 4.5vw, 2.5rem);
+      color: var(--ink);
+      margin: 0 0 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .lead {
+      margin: 0 auto;
+      max-width: 600px;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      color: #6b548c;
+    }
+
+    /* Tabs */
+    .tabs {
       display: flex;
+      gap: 10px;
+      margin: 18px 0 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1 1 240px;
+      padding: 12px 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      border: 2px solid var(--accent-2);
+      border-radius: 14px;
+      cursor: pointer;
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: 0 4px 0 rgba(166, 120, 223, 0.35);
+      transition: transform 120ms ease, background 150ms ease, box-shadow 120ms ease;
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-2), #b084ea);
+      color: #ffffff;
+      box-shadow: 0 4px 0 var(--accent-2-dark);
+    }
+
+    /* Crystal Progress Bar */
+    .crystal-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
       gap: 12px;
-      margin-bottom: 12px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.85);
+      border: 2px solid var(--accent-3);
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(90, 60, 133, 0.06);
+    }
+
+    .crystal-bar.visible {
+      display: flex;
+    }
+
+    .crystal-label {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .crystals {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .crystal-slot {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      background: #efeaf7;
+      border: 2px dashed #c8b8e6;
+      filter: grayscale(100%) opacity(0.38);
+      transition: all 350ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    .crystal-slot.unlocked {
+      filter: grayscale(0%) opacity(1);
+      background: linear-gradient(135deg, #fff5fc, #e0fff8);
+      border: 2px solid #72cfbd;
+      box-shadow: 0 0 12px rgba(160, 232, 217, 0.9), 0 0 6px rgba(197, 156, 242, 0.7);
+      transform: scale(1.08);
+    }
+
+    .crystal-slot.just-unlocked {
+      animation: crystalPop 700ms ease-out;
+    }
+
+    @keyframes crystalPop {
+      0% { transform: scale(0.7) rotate(-10deg); }
+      50% { transform: scale(1.35) rotate(8deg); }
+      100% { transform: scale(1.08) rotate(0deg); }
+    }
+
+    .reset-progress-btn {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #f3edf9;
+      color: #6b548c;
+      border: 1px solid #d7c7ee;
+      box-shadow: none;
+      cursor: pointer;
+    }
+
+    .reset-progress-btn:hover {
+      background: #e9def7;
+      transform: none;
+    }
+
+    /* Story Selector Buttons */
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .story-btn {
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: left;
+      color: #3c2859;
+      transition: transform 120ms ease, box-shadow 120ms ease, border-color 150ms ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.25;
+    }
+
+    .story-btn .num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 6px;
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+
+    .story-btn .done-dot {
+      margin-left: auto;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .story-btn.active {
+      border-color: var(--ink);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 var(--ink);
+    }
+
+    /* Controls Bar */
+    .control-panel {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.75);
+      border: 2px solid #e6d7f9;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .speed-box {
+      flex: 1 1 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .speed-box label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #a678df;
+      cursor: pointer;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     button {
-      padding: 10px 16px;
-      font-size: 1rem;
+      padding: 10px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       cursor: pointer;
+      color: #3c2859;
       background: #ddd;
       box-shadow: 0 4px 0 #aaa;
+      transition: transform 100ms ease, box-shadow 100ms ease;
     }
 
-    button:hover { transform: translateY(-1px); }
-    button:active { transform: translateY(1px); box-shadow: 0 3px 0 #c25ba1; }
-    .mint { background: var(--accent-3); box-shadow: 0 4px 0 #7fdac9; }
-    .lila { background: var(--accent-2); box-shadow: 0 4px 0 #b28ae6; }
-    .roze { background: var(--accent-1); box-shadow: 0 4px 0 #e89bbd; }
+    button:hover {
+      transform: translateY(-1px);
+    }
 
+    button:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .mint { background: var(--accent-3); box-shadow: 0 4px 0 var(--accent-3-dark); }
+    .lila { background: var(--accent-2); box-shadow: 0 4px 0 var(--accent-2-dark); }
+    .roze { background: var(--accent-1); box-shadow: 0 4px 0 var(--accent-1-dark); }
+
+    /* Story Card */
     .story-wrap {
       position: relative;
       background: var(--card);
       border: 3px solid var(--accent-2);
-      border-radius: 16px;
-      padding: 18px;
-      min-height: 240px;
+      border-radius: 20px;
+      padding: 24px 22px 26px;
+      min-height: 230px;
       overflow: hidden;
-      z-index: 1;
+      box-shadow: 0 10px 26px rgba(90, 60, 133, 0.1);
+    }
+
+    .story-header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: #f0e6fc;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
     }
 
     .story {
-      font-size: clamp(22px, 4vw, 30px);
-      line-height: 1.6;
+      font-size: clamp(21px, 3.6vw, 29px);
+      line-height: 1.72;
       letter-spacing: 0.2px;
       user-select: none;
-      white-space: pre-wrap;
+      white-space: normal;
       word-break: normal;
       hyphens: none;
       position: relative;
-      z-index: 1;
-      color: #6b4c9a;
+      z-index: 2;
+      color: var(--ink);
     }
 
     .char {
       display: inline;
-      transition: opacity 220ms ease, transform 220ms ease;
+      transition: opacity 180ms ease, color 180ms ease;
     }
 
     .char.eaten {
-      opacity: 0.18;
-      transform: scale(0.9);
+      opacity: 0.16;
     }
 
+    /* Pac-Man positioned relative to .story-wrap */
     .pacman {
       position: absolute;
+      top: 0;
+      left: 0;
       width: 28px;
-      height: 24px;
-      transform: translate(-50%, -50%);
-      z-index: 0;
+      height: 28px;
+      margin-left: -14px;
+      margin-top: -14px;
+      z-index: 3;
       pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+      will-change: transform;
     }
 
     .pac-body {
       position: absolute;
       inset: 0;
       background: var(--pac);
-      border-radius: 50% / 40%;
-      box-shadow: inset -4px -4px 0 rgba(0,0,0,0.06);
+      border-radius: 50%;
     }
 
     .pac-mouth {
       position: absolute;
-      width: 36%;
-      height: 36%;
-      right: 0;
+      width: 55%;
+      height: 55%;
+      right: -1px;
       top: 50%;
       transform-origin: left center;
-      transform: translateY(-50%) rotate(0deg);
-      background: red;
-      clip-path: polygon(0% 0%, 100% 50%, 0% 100%);
-      animation: chomp 280ms infinite ease-in-out;
+      transform: translateY(-50%) scaleY(0.8);
+      background: var(--card);
+      clip-path: polygon(0% 50%, 100% 0%, 100% 100%);
+      animation: chomp 260ms infinite ease-in-out;
     }
 
     .pac-eye {
       position: absolute;
       width: 4px;
       height: 4px;
-      background: black;
+      background: #2b1d3d;
       border-radius: 50%;
-      top: 25%;
-      left: 55%;
+      top: 22%;
+      left: 52%;
       z-index: 1;
     }
 
+    .pacman.paused .pac-mouth {
+      animation-play-state: paused;
+    }
+
     @keyframes chomp {
-      0%   { transform: translateY(-50%) rotate(0deg); }
-      50%  { transform: translateY(-50%) rotate(28deg); }
-      100% { transform: translateY(-50%) rotate(0deg); }
+      0%   { transform: translateY(-50%) scaleY(0.08); }
+      50%  { transform: translateY(-50%) scaleY(1.0); }
+      100% { transform: translateY(-50%) scaleY(0.08); }
     }
 
-    .info {
-      margin-top: 8px;
-      font-size: 0.95rem;
-      opacity: 0.8;
+    /* Bottom Info + Progress Bar */
+    .info-row {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      color: #6b548c;
+      position: relative;
+      z-index: 2;
     }
 
-    .celebrate::after {
-      content: "";
+    .shortcuts-hint {
+      font-size: 0.78rem;
+      opacity: 0.75;
+    }
+
+    .progress-track {
       position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 1.6rem;
-      color: #d94da5;
-      animation: pop 1s ease-in-out;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 7px;
+      background: #efe6fa;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-3), var(--accent-2), var(--accent-1));
+      transition: width 160ms linear;
+    }
+
+    /* Celebration Banner */
+    .celebration-banner {
+      display: none;
+      margin-top: 16px;
+      background: linear-gradient(135deg, #fff0f7, #f3ebff);
+      border: 2px solid var(--accent-1);
+      border-radius: 16px;
+      padding: 16px 18px;
+      text-align: center;
+      position: relative;
+      z-index: 4;
+      animation: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .celebration-banner.visible {
+      display: block;
+    }
+
+    .celebration-msg {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      color: #b83280;
+      margin: 0 0 12px;
+    }
+
+    .next-story-btn {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #321d4f;
+      box-shadow: 0 4px 0 #b27ed9;
+      font-size: 1rem;
+      padding: 11px 20px;
     }
 
     @keyframes pop {
-      0% { transform: scale(0); opacity: 0; }
-      50% { transform: scale(1.2); opacity: 1; }
-      100% { transform: scale(1); opacity: 0.8; }
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
     }
 
     @keyframes fall {
-      to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+      to { transform: translateY(105vh) rotate(360deg); opacity: 0; }
     }
 
     @keyframes starburst {
-      from { transform: translate(0,0) scale(1); opacity: 1; }
+      from { transform: translate(0, 0) scale(1); opacity: 1; }
       to {
-         transform: translate(var(--dx), var(--dy)) scale(0.5);
-         opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0.4);
+        opacity: 0;
       }
     }
 
+    @media (max-width: 520px) {
+      .story-grid {
+        grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      }
+      .story-wrap {
+        padding: 18px 16px 24px;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Julia’s leesavontuur</h1>
-    <p class="lead">Kies een verhaaltje, druk op Start en kijk hoe Pac‑Man de letters opeet. Met de schuiver stel je de snelheid in.</p>
+    <header>
+      <h1>Julia’s leesavontuur</h1>
+      <p class="lead">Kies een verhaal en druk op Start. Pac-Man eet de letters op. Lees je mee? Kies je eigen tempo met de schuiver. Druk op Pauze als je meer tijd nodig hebt.</p>
+    </header>
 
-    <div class="controls">
-      <div class="row">
-        <button id="story1Btn" class="mint">🧪 De geheime regenboogcode</button>
-        <button id="story2Btn" class="lila">🦉 Yara en de dierentaal</button>
-        <button id="story3Btn" class="roze">🚲 Fay vliegt!</button>
-        <button id="story4Btn" class="mint">🌟 Sterrenmissie</button>
-        <button id="story5Btn" class="lila">🐱 Kattenkracht</button>
-        <button id="story6Btn" class="roze">💎 De glimlachschat</button>
-        <button id="story7Btn"  class="mint">🔔 Muziekschat</button>
-        <button id="story8Btn"  class="lila">🐉 Drakenredding</button>
-        <button id="story9Btn"  class="roze">🐚 Schelpengefluister</button>
-        <button id="story10Btn" class="mint">🦄 Eenhoornengel</button>
-        <button id="story11Btn" class="lila">💡 Tunnel vol Licht</button>
-        <button id="story12Btn" class="roze">🏰 Kasteel van Dromen</button>
+    <!-- Tab Navigation -->
+    <div class="tabs" role="tablist" aria-label="Verhaalcategorieën">
+      <button id="tab1Btn" class="tab-btn active" role="tab" aria-selected="true">
+        🌈 Losse verhalen (1–12)
+      </button>
+      <button id="tab2Btn" class="tab-btn" role="tab" aria-selected="false">
+        💎 Het Geheim van de 6 Lichtkristallen (13–24)
+      </button>
+    </div>
+
+    <!-- Crystal Progress Bar (shown on Tab 2) -->
+    <div id="crystalBar" class="crystal-bar" aria-label="Voortgang lichtkristallen">
+      <span class="crystal-label" id="crystalLabel">Lichtkristallen: 0 / 6</span>
+      <div class="crystals" id="crystalsContainer">
+        <div class="crystal-slot" data-chapter="15" title="Kristal 1 (hoofdstuk 15)">💎</div>
+        <div class="crystal-slot" data-chapter="17" title="Kristal 2 (hoofdstuk 17)">💎</div>
+        <div class="crystal-slot" data-chapter="19" title="Kristal 3 (hoofdstuk 19)">💎</div>
+        <div class="crystal-slot" data-chapter="21" title="Kristal 4 (hoofdstuk 21)">💎</div>
+        <div class="crystal-slot" data-chapter="22" title="Kristal 5 (hoofdstuk 22)">💎</div>
+        <div class="crystal-slot" data-chapter="24" title="Kristal 6 (hoofdstuk 24)">💎</div>
       </div>
-      <div class="row" style="align-items:flex-end; width:100%;">
-        <div style="flex:1 1 300px;">
-          <label for="speed">Snelheid: <span id="speedLabel">1</span> letter(s)/sec</label>
-          <input id="speed" type="range" min="1" max="50" value="1" step="1" />
-        </div>
-        <div class="row">
-          <button id="startBtn" class="roze">Start</button>
-          <button id="pauseBtn" class="lila">Pauze</button>
-          <button id="resetBtn" class="mint">Opnieuw</button>
-        </div>
+      <button id="resetProgressBtn" class="reset-progress-btn" title="Wis opgeslagen voortgang">Wis voortgang</button>
+    </div>
+
+    <!-- Story Buttons Grid -->
+    <div id="storyGrid" class="story-grid" role="group" aria-label="Verhalen"></div>
+
+    <!-- Controls -->
+    <div class="control-panel">
+      <div class="speed-box">
+        <label for="speed">Snelheid: <span id="speedLabel">4</span> letter(s)/sec</label>
+        <input id="speed" type="range" min="1" max="30" value="4" step="1" />
+      </div>
+      <div class="action-btns">
+        <button id="startBtn" class="roze">▶ Start</button>
+        <button id="pauseBtn" class="lila">⏸ Pauze</button>
+        <button id="resetBtn" class="mint">↺ Opnieuw</button>
       </div>
     </div>
 
+    <!-- Story Display Card -->
     <div class="story-wrap" id="storyWrap" aria-live="polite">
-      <div class="pacman" id="pacman" aria-hidden="true">
+      <div class="story-header-badge" id="storyBadge">Verhaal 1</div>
+      <div class="pacman paused" id="pacman" aria-hidden="true">
         <div class="pac-body"></div>
         <div class="pac-eye"></div>
         <div class="pac-mouth"></div>
       </div>
       <div class="story" id="story"></div>
-      <div class="info" id="info">Status: klaar om te starten.</div>
+
+      <div class="celebration-banner" id="celebrationBanner">
+        <p class="celebration-msg" id="celebrationMsg"></p>
+        <button id="nextStoryBtn" class="next-story-btn">Volgend verhaal →</button>
+      </div>
+
+      <div class="info-row">
+        <span id="info">Status: klaar om te starten.</span>
+        <span class="shortcuts-hint">Sneltoetsen: Spatie = Start/Pauze · R = Opnieuw</span>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
     </div>
   </div>
+
   <script>
-  // Helper: trim elke regel, verwijder lege regels en plak alles aan elkaar met één spatie
-  const clean = s => s
-    .split('\n')                  // opbreken in regels
-    .map(line => line.trim())     // per regel trims
-    .filter(line => line)         // lege regels eruit
-    .join(' ');                   // weer aanéén met spatie
+    // Helper: trim elke regel, verwijder lege regels en plak alles aan elkaar met één spatie
+    const clean = s => s
+      .split('\n')
+      .map(line => line.trim())
+      .filter(line => line)
+      .join(' ');
 
-  const stories = {
-    1: clean(`Luna zat in haar geheime clubhuis en keek naar haar laptop.
-      Plots verscheen er een mysterieus bericht: “Activeer de regenboogcode om de wereld te redden.”
-      Ze riep haar beste vriendin Noor erbij.
-      Samen kraakten ze puzzels, sprongen over laserstralen en vonden de magische kleurencombinatie.
-      Toen ze de code invoerden, verscheen een regenboog boven de stad.
-      Iedereen begon te lachen.
-      Luna fluisterde: “Supermeiden lossen alles op.”`),
+    // Alle 24 verhalen: 1–12 losse verhalen, 13–24 doorlopende verhaallijn
+    const stories = {
+      // --- Losse verhalen (1–12) ---
+      1: clean(`Luna zat in haar geheime clubhuis en keek naar haar laptop.
+        Plots kwam er een bericht op haar scherm: “Vind de regenboogcode!”
+        Ze riep haar beste vriendin Noor erbij.
+        Samen losten ze raadsels op en sprongen ze over rode stralen.
+        Zo vonden ze de code. Luna tikte hem in.
+        Er verscheen een regenboog boven de stad.
+        Iedereen begon te lachen.
+        Luna zei: “Samen zijn we sterk.”`),
 
-    2: clean(`
-      Yara had een ketting gekregen van haar oma. “Deze is speciaal,” zei oma.
-      Toen Yara hem omdeed, hoorde ze ineens een stem: “Hoi!” Het was een eekhoorn.
-      Ze ontdekte dat ze met dieren kon praten.
-      Een konijn vroeg hulp om zijn hol terug te vinden.
-      Yara volgde de sporen, hielp de dieren en kreeg een pluim van de uil.
-      “Jij bent een echte Supermeid,” zei hij trots.
-    `),
+      2: clean(`Yara had een ketting gekregen van haar oma. “Deze is speciaal,” zei oma.
+        Toen Yara hem omdeed, hoorde ze ineens een stem: “Hoi!” Het was een eekhoorn.
+        Ze ontdekte dat ze met dieren kon praten.
+        Een konijn vroeg hulp om zijn hol terug te vinden.
+        Yara volgde de sporen en hielp het konijn.
+        Een uil zag het. “Jij bent een echte Supermeid,” zei hij trots.`),
 
-    3: clean(`
-      Fay had haar fiets gepimpt met glitterbanden en een roze bel.
-      Maar toen ze erop sprong, gebeurde er iets geks: hij vloog!
-      Ze scheerde over de school, door het park en zelfs langs de wolken.
-      Onderweg zag ze een meisje dat haar knuffel kwijt was.
-      Fay dook naar beneden, vond de knuffel in een boom en bracht hem terug.
-      “Dank je!” riep het meisje.
-      Fay glimlachte. “Supermeiden helpen altijd.”
-    `),
+      3: clean(`Fay had haar fiets versierd met glitterbanden en een roze bel.
+        Maar toen ze erop sprong, gebeurde er iets geks: hij vloog!
+        Ze vloog over de school, door het park en zelfs langs de wolken.
+        Onderweg zag ze een meisje dat haar knuffel kwijt was.
+        Fay dook naar beneden, vond de knuffel in een boom en bracht hem terug.
+        “Dank je!” riep het meisje.
+        Fay glimlachte. “Fijn dat ik kon helpen.”`),
 
-    4: clean(`
-      Nova keek naar de sterren en droomde van een missie in de ruimte.
-      Ze bouwde een raket van karton en fantasie.
-      Toen ze instapte, begon alles te trillen.
-      Ze vloog langs planeten, sprak met een maanwezen en bracht een verloren ster terug naar zijn familie.
-      “Je hebt de sterren gered,” zei het wezen.
-      Nova straalde. “Supermeiden gaan tot de maan en terug.”
-    `),
+      4: clean(`Nova keek naar de sterren en droomde van een missie in de ruimte.
+        Ze bouwde een raket van karton en fantasie.
+        Toen ze instapte, begon alles te trillen.
+        Ze vloog langs planeten, sprak met een maanwezen en bracht een verloren ster terug naar zijn familie.
+        “Je hebt de sterren gered,” zei het wezen.
+        Nova straalde. “Supermeiden gaan tot de maan en terug.”`),
 
-    5: clean(`
-      Mila hoorde een vreemd geluid in de tuin.
-      Ze vond een kat met een gouden halsband. “Ik ben prins Poes,” zei hij.
-      Samen gingen ze op zoek naar zijn paleis.
-      Ze sprongen over heggen, kropen door tunnels en vonden een geheime poort.
-      Daar wachtte een kattenkoningin. “Dank je Mila,” zei ze. “Jij hebt kattenkracht!”
-    `),
+      5: clean(`Mila hoorde een vreemd geluid in de tuin.
+        Ze vond een kat met een gouden halsband. “Ik ben prins Poes,” zei hij.
+        Samen gingen ze op zoek naar zijn paleis.
+        Ze sprongen over heggen, kropen door tunnels en vonden een geheime poort.
+        Daar wachtte een kattenkoningin. “Dank je Mila,” zei ze. “Jij hebt kattenkracht!”`),
 
-    6: clean(`
-      Zoë vond een oude kaart in een boek. “De glimlachschat ligt onder de grote eik,” stond erop.
-      Ze volgde de aanwijzingen, groef voorzichtig en vond een doos vol briefjes.
-      Op elk stond een compliment: “Je bent slim!” “Je bent dapper!” “Je bent lief!”
-      Zoë deelde ze uit op school. Iedereen glimlachte.
-      “De echte schat ben jij,” zei de juf.
-    `),
+      6: clean(`Zoë vond een oude kaart in een boek. “De glimlachschat ligt onder de grote eik,” stond erop.
+        Ze volgde de kaart, groef voorzichtig en vond een doos vol briefjes.
+        Op elk stond een compliment: “Je bent slim!” “Je bent dapper!” “Je bent lief!”
+        Zoë deelde ze uit op school. Iedereen glimlachte.
+        “De echte schat ben jij,” zei de juf.`),
 
-    7: clean(`
-      Fenna vond een glinsterende knikker in de zachte, warme zandbak terwijl de zon op haar gezicht danste.
-      Toen ze hem oppakte, begon de speeltuin plots te zingen alsof een onzichtbaar orkest de middag bespeelde.
-      Samen met Lana volgde ze de vrolijke melodie langs pratende bomen en zingende bloemen.
-      Ze ontdekten een verborgen tunnel onder de glijbaan, waar fonkelende lichtjes dansten als vuurvliegjes.
-      In het hart van de tunnel lag een oude schatkist vol glimlachen en kleurrijke linten.
-      Fenna voelde een golf van vreugde en zei luid: “Supermeiden brengen altijd muziek en licht in de wereld,” waarna de zandbak weer verstomde.
-    `),
+      7: clean(`Fenna vond een mooie knikker in de zandbak.
+        Toen ze hem oppakte, begon de speeltuin te zingen.
+        Fenna riep haar vriendin Lana. Samen volgden ze de muziek.
+        Onder de glijbaan vonden ze een geheime tunnel.
+        Kleine lichtjes dansten in het donker.
+        Aan het eind stond een oude schatkist.
+        In de kist lagen briefjes met glimlachen en gekleurde linten.
+        “Wat een vrolijke schat!” riep Fenna.`),
 
-    8: clean(`
-      Sara en Noor bouwden met versleten planken een hut in de achtertuin, compleet met stekelige doornstruiken als natuurlijke muur.
-      Binnen vonden ze een prachtig versierd kaartspel met draken, kastelen en mysterieuze toversymbolen.
-      Zodra Sara de eerste kaart omdraaide, sprongen de figuurtjes tot leven: een klein draakje met glinsterende schubben keek hen angstig aan en fluisterde om hulp.
-      De supermeiden volgden hem over steile rotsen en glibberige wortels tot ze bij een donkere grot kwamen waar het ei trilde.
-      Voorzichtig droegen ze het ei terug via een touwbrug, terwijl het draakje sterrentjes spuwde in dankbaarheid.
-      Noor glimlachte: “Supermeiden lossen altijd ieder draakjesraadsel op.”
-    `),
+      8: clean(`Sara en Noor bouwden een hut in de tuin.
+        Daar vonden ze een kaartspel met draken en kastelen.
+        Sara draaide een kaart om. Er kwam een klein draakje uit!
+        “Mijn ei ligt in een grot,” zei hij. “Willen jullie helpen?”
+        De meiden volgden het draakje naar de grot.
+        Daar vonden ze het ei. Ze droegen het over een touwbrug.
+        Het draakje spuwde blij een paar sterretjes. “Dank je wel!”`),
 
-    9: clean(`
-      Jasmijn liep op blote voeten over het glinsterende strand en ontdekte een grote schelp die zacht fluisterde bij elke zilte bries.
-      Nieuwsgierig hield ze de schelp tegen haar oor en hoorde zeehonden zingen in de branding.
-      Aan de waterkant vond ze een klein zeemeerminkalfje, diep bedroefd omdat het zijn moeder kwijt was.
-      Jasmijn knielde, streelde zijn natte rug en beloofde te helpen.
-      Samen doorzochten ze schelpen, krabben en mossels en volgden een spoor van glinsterend koraalzand naar een kelpbos.
-      Daar vond ze de moeder, die opgelucht knikte. De zee fluisterde: “Dank je, dappere Supermeid,” terwijl moeder en kalfje samen in de branding dansten.
-    `),
+      9: clean(`Jasmijn liep op blote voeten over het strand.
+        Ze vond een grote schelp en hield die tegen haar oor.
+        Het leek wel of ze zeehonden hoorde zingen.
+        Aan de waterkant zat een kleine zeemeermin.
+        “Ik ben mijn mama kwijt,” zei ze.
+        Jasmijn wilde helpen. Samen zochten ze tussen de stenen.
+        Bij het zeewier vonden ze mama zeemeermin.
+        De twee omhelsden elkaar. “Dank je, Jasmijn!”`),
 
-    10: clean(`
-      Mila ontdekte diep in het bos een eenhoorn wiens glinsterende hoorn gebroken was tijdens een storm.
-      Het dier snikte zachtjes omdat het niet kon galopperen zonder pijn.
-      Zonder aarzelen verzamelde Mila zachte mospluizen, kleurrijke wilde bloemen en flexibele wilgentakken.
-      Ze vlechtte een stevig verband om de hoorn en neuriede een kalmerend liedje.
-      Langzaam groeide vertrouwen en wiebelde de eenhoorn voorzichtig met zijn hoofd.
-      Toen het verband stevig zat, sprong hij met een vreugdekreet op haar rug en galoppeerde tussen de bomen door, waarbij zonnestralen dansten.
-      Hij hinnikte luid: “Jij bent mijn reddende Supermeid,” waarna hij een pad van bloeiende bloemen voor haar streed.
-    `),
+      10: clean(`Mila zag een eenhoorn in het bos.
+        Zijn hoorn was stuk na een storm. Hij had pijn.
+        Mila zocht zacht mos en takjes.
+        Heel voorzichtig maakte ze een verband om de hoorn.
+        Daarbij zong ze een rustig liedje.
+        De eenhoorn voelde zich al wat beter.
+        “Dank je, Mila,” zei hij. “Wil je een ritje maken?”
+        Mila klom op zijn rug. Samen reden ze tussen de bomen door.`),
 
-    11: clean(`
-      Emma en Luna ontdekten na de pauze een geheime tunnel onder het schoolplein, verborgen onder losse plavuizen.
-      Nieuwsgierig kropen ze naar binnen en zagen muurtekeningen van betoverde kastelen, dansende wezens en fonkelende sterren.
-      Halverwege klonk een hese stem: “Help ons de duisternis verdrijven.”
-      Zonder te twijfelen pakten de supermeiden hun zaklampen en regenboogkrijtjes.
-      Ze tekenden zonnetjes, regenbogen en glimlachende monsters op de wanden, en langzaam week de schaduw.
-      De wezens kwamen tevoorschijn en juichten: “Jullie brengen licht en vreugde!”
-      Emma riep: “Supermeiden stralen overal.”
-    `),
+      11: clean(`Na de pauze vonden Emma en Luna een geheime tunnel.
+        Hij lag onder de tegels van de speelplaats.
+        Ze kropen naar binnen. Op de muren zagen ze mooie tekeningen.
+        Plots hoorden ze een stem. “Het is hier zo donker,” zei die.
+        De meiden namen hun zaklampen en hun krijt.
+        Ze tekenden zonnen en regenbogen op de muur.
+        Kleine wezens kwamen dichterbij. “Wat mooi!” riepen ze blij.`),
 
-    12: clean(`
-      Zoë en Aïsha keken omhoog en ontdekten hoog in de lucht een majestueus kasteel opgebouwd uit zachte, witte wolken.
-      Vastbesloten beklommen ze een glanzende regenboogtrap die kaarsrecht de blauwe hemel in boog.
-      Boven wachtte de wolkenkoningin in een sluier van dauwdruppels, die hen een gouden sleutel gaf om dromen te openen.
-      Samen bliezen ze zachte slaapwolken uit over slaperige dorpjes beneden. De wolken vormden troostende patronen boven de huizen en kinderen glimlachten in hun dromen.
-      De koningin boog diep en zei: “Jullie zijn ware Supermeiden, beschermeressen van dromen en licht.” Zo zweefden ze terug naar huis, hand in hand en hart vol magie.
-    `)
-  };
+      12: clean(`Zoë en Aïsha zagen een kasteel van wolken in de lucht.
+        Ze klommen via een regenboog naar boven.
+        Daar wachtte de wolkenkoningin. Ze gaf hen een gouden sleutel.
+        “Met deze sleutel kunnen jullie dromen openen,” zei ze.
+        Zoë opende de deur van de droomkamer.
+        Samen bliezen ze zachte wolken over de huizen beneden.
+        In hun bed glimlachten de kinderen in hun slaap.
+        “Dank jullie wel,” zei de koningin.
+        Hand in hand zweefden de vriendinnen weer naar huis.`),
 
-const celebrationTexts = {
-  1: "🌈 Regenboog geactiveerd! Superkracht ontgrendeld!",
-  2: "🦉 Jij spreekt dierentaal! Wat een gave!",
-  3: "🚲 Vliegende fiets? Jij bent sneller dan de wind!",
-  4: "🌟 Ster gered! Jij bent een ruimtereiziger!",
-  5: "🐱 Prins Poes is veilig dankzij jou!",
-  6: "💌 Complimenten verspreid! Jij bent de echte schat!",
-  7: "🔔 Muziekgeheim onthuld! Jij bent een melodie-supermeid!",
-  8: "🐉 Draakhulp geslaagd! Jij bent een drakenridder!",
-  9: "🌊 Zeemeerminvriendin! Jij bent een waterheldin!",
-  10: "🦄 Hoorn hersteld! Jij bent een eenhoornengel!",
-  11: "🗺️ Tunnel verlicht! Jij bent een lichtbrenger!",
-  12: "☁️ Droomkasteel geopend! Jij bent een wolkenridder!"
-};
+      // --- Het Geheim van de 6 Lichtkristallen (13–24) ---
+      13: clean(`Julia opende haar leesapp. Er stond een bericht op haar scherm.
+        “Help! De zes lichtkristallen van de klokkentoren zijn weg.”
+        Zonder de kristallen liep de klok op het schoolplein steeds trager.
+        Julia pakte haar zaklamp en haar notitieboekje. Ze riep Noor en Lina erbij.
+        Op de drempel lag een veer. Ernaast stond: “Volg het tikken.”`),
+      14: clean(`De drie meiden klommen naar de zolder van de toren.
+        In een hoek tikte een kleine klok met een scheve wijzer.
+        Onder de klok lag een sleutel. Julia stak hem in een klein slot.
+        Een luik ging open. Daarachter lag een kaart.
+        Beneden klonk een vreemd geluid. Wat zou dat zijn?`),
+      15: clean(`Ze liepen naar de serre. Dat is een huisje van glas voor planten.
+        Op een blad lag het eerste lichtkristal. Een schaduw schoof over de grond.
+        Noor scheen met de lamp. Julia pakte het kristal op.
+        “Eén is veilig!” zei ze. Op de kaart stond ook een bos.`),
+      16: clean(`Aan de rand van het bos stond een houten wegwijzer.
+        De pijlen draaiden rond. Welke weg moesten ze nemen?
+        Lina zag blauwe kruimels op het mos.
+        De meiden volgden het spoor tussen de bomen.
+        In de struiken ritselden de blaadjes. Daarachter zagen ze een beekje.`),
+      17: clean(`Voor hen lag een beekje. Er lagen platte stenen in het water.
+        Boven het water zweefde het tweede kristal.
+        Julia sprong van steen naar steen en pakte het vast.
+        “Ik heb het!” riep ze. Aan de overkant stond een hekje.
+        Het zat op slot met een code.`),
+      18: clean(`Op het hekje stonden drie tekens: een zon, een maan en een ster.
+        “Die tekening staat ook in mijn boekje,” zei Julia.
+        Ze keek in haar notitieboekje en vond de code.
+        Noor tikte de cijfers in. Het slot klikte open.
+        Daarachter lag een fietsbel. Die rinkelde en wees naar de bibliotheek.`),
+      19: clean(`In de bibliotheek was het heel stil.
+        Op een tafel lag het derde kristal. Er lag een zwaar boek op.
+        Samen tilden de meiden het boek op.
+        Het kristal begon fel te stralen. Een schaduw gleed door de deur.
+        Op de vloer lag een briefje: “Drie gevonden, nog drie te gaan.”`),
+      20: clean(`De meiden gingen naar het oude station aan het eind van de straat.
+        Daar lag een munt met een pijl erop.
+        Julia stopte de munt in een automaat. Er ging een luikje open.
+        Een metalen doosje met kristal vier rolde naar buiten.
+        Oei! Het doosje viel in een putje.`),
+      21: clean(`Lina liet een touw met een magneetje in het putje zakken.
+        De magneet bleef aan het metalen doosje hangen.
+        Zo haalde ze het vierde kristal weer boven.
+        De vier kristallen in hun zakken begonnen zacht te zoemen.
+        Op de muur verscheen een pijl: “Naar de watertoren.”`),
+      22: clean(`Boven op de watertoren stond een glazen kast.
+        Daarin lag het vijfde kristal. Op de kast stond een raadsel.
+        Julia las het voor: “Wat tikt en wijst de tijd?”
+        “Een klok!” riep Noor. De kast sprong open.
+        Julia pakte het kristal. Nu moesten ze er nog maar één vinden.`),
+      23: clean(`De meiden renden terug naar het plein. De klok tikte nu heel snel.
+        In het midden van de fontein zweefde het laatste kristal.
+        Een donkere wolk draaide eromheen.
+        Julia, Noor en Lina hielden de vijf andere kristallen omhoog.
+        Een lichtstraal schoot naar de fontein. Wat zou er gebeuren?`),
+      24: clean(`Met een flits kwam het zesde kristal uit de fontein.
+        De schaduw werd een wolk van kleine vonkjes.
+        De meiden brachten alle kristallen terug naar de klokkentoren.
+        De klok tikte weer rustig.
+        Op het scherm stond: “Goed gedaan, Supermeiden!”
+        Julia keek blij naar Noor en Lina.
+        Samen hadden ze alle zes de kristallen gevonden.`)
+    };
 
+    const storyMeta = {
+      1:  { title: "De geheime regenboogcode", icon: "🧪", color: "mint" },
+      2:  { title: "Yara en de dierentaal", icon: "🦉", color: "lila" },
+      3:  { title: "Fay vliegt!", icon: "🚲", color: "roze" },
+      4:  { title: "Sterrenmissie", icon: "🌟", color: "mint" },
+      5:  { title: "Kattenkracht", icon: "🐱", color: "lila" },
+      6:  { title: "De glimlachschat", icon: "💎", color: "roze" },
+      7:  { title: "Muziekschat", icon: "🔔", color: "mint" },
+      8:  { title: "Drakenredding", icon: "🐉", color: "lila" },
+      9:  { title: "Schelpengefluister", icon: "🐚", color: "roze" },
+      10: { title: "Eenhoornengel", icon: "🦄", color: "mint" },
+      11: { title: "Tunnel vol Licht", icon: "💡", color: "lila" },
+      12: { title: "Kasteel van Dromen", icon: "🏰", color: "roze" },
+
+      13: { title: "Het alarm", icon: "⏰", color: "mint" },
+      14: { title: "De stoffige zolder", icon: "🗝️", color: "lila" },
+      15: { title: "De serre (Kristal 1)", icon: "🌿", color: "roze" },
+      16: { title: "Het bos", icon: "🌲", color: "mint" },
+      17: { title: "Het beekje (Kristal 2)", icon: "💧", color: "lila" },
+      18: { title: "Het cijferslot", icon: "🔐", color: "roze" },
+      19: { title: "De bibliotheek (Kristal 3)", icon: "📚", color: "mint" },
+      20: { title: "Het stationnetje", icon: "🚉", color: "lila" },
+      21: { title: "Het putje (Kristal 4)", icon: "🧲", color: "roze" },
+      22: { title: "De watertoren (Kristal 5)", icon: "🗼", color: "mint" },
+      23: { title: "De fontein", icon: "⛲", color: "lila" },
+      24: { title: "Missie geslaagd! (Kristal 6)", icon: "✨", color: "roze" }
+    };
+
+    const celebrationTexts = {
+      1: "🌈 Een regenboog! Goed gedaan!",
+      2: "🦉 Jij spreekt dierentaal! Wat een gave!",
+      3: "🚲 Vliegende fiets? Jij bent sneller dan de wind!",
+      4: "🌟 Ster gered! Jij bent een ruimtereiziger!",
+      5: "🐱 Prins Poes is veilig dankzij jou!",
+      6: "💌 Complimenten verspreid! Jij bent de echte schat!",
+      7: "🔔 Wat een mooie muziekschat!",
+      8: "🐉 Het ei is terug bij het draakje!",
+      9: "🌊 De zeemeermin heeft haar mama terug!",
+      10: "🦄 Je hielp de eenhoorn!",
+      11: "🗺️ Tunnel verlicht! Jij bent een lichtbrenger!",
+      12: "☁️ Droomkasteel geopend! Jij bent een wolkenridder!",
+      13: "⏰ Alarm ontdekt! Op naar de zolder!",
+      14: "🗝️ Sleutel gevonden! Het avontuur begint echt!",
+      15: "💎 Kristal 1 is veilig! Nu naar het bos!",
+      16: "🌲 Je hebt het spoor gevonden! Op naar het beekje!",
+      17: "💎 Kristal 2 gered! Wat een sprong!",
+      18: "🔐 Code gekraakt! Snel naar de bibliotheek!",
+      19: "💎 Kristal 3 binnen! Drie weg, drie te gaan!",
+      20: "🚉 Oei, in het putje! Gelukkig heeft Lina een plan!",
+      21: "💎 Kristal 4 is veilig! Op naar de watertoren!",
+      22: "💎 Kristal 5 straalt! Nog maar één te gaan!",
+      23: "⚡ Het laatste kristal is vlakbij!",
+      24: "🏆 Alle 6 kristallen gered! Missie geslaagd, Supermeid!"
+    };
+
+    const CRYSTAL_CHAPTERS = [15, 17, 19, 21, 22, 24];
+    const STORAGE_KEY = 'julia_leesavontuur_progress_v1';
+
+    // DOM Elements
+    const tab1Btn = document.getElementById('tab1Btn');
+    const tab2Btn = document.getElementById('tab2Btn');
+    const crystalBar = document.getElementById('crystalBar');
+    const crystalLabel = document.getElementById('crystalLabel');
+    const crystalsContainer = document.getElementById('crystalsContainer');
+    const resetProgressBtn = document.getElementById('resetProgressBtn');
+    const storyGrid = document.getElementById('storyGrid');
     const storyEl = document.getElementById('story');
+    const storyBadge = document.getElementById('storyBadge');
     const pacmanEl = document.getElementById('pacman');
     const wrapEl = document.getElementById('storyWrap');
     const infoEl = document.getElementById('info');
-
+    const progressFill = document.getElementById('progressFill');
+    const celebrationBanner = document.getElementById('celebrationBanner');
+    const celebrationMsg = document.getElementById('celebrationMsg');
+    const nextStoryBtn = document.getElementById('nextStoryBtn');
     const speedSlider = document.getElementById('speed');
     const speedLabel = document.getElementById('speedLabel');
-
-    const storyButtons = [
-      document.getElementById('story1Btn'),
-      document.getElementById('story2Btn'),
-      document.getElementById('story3Btn'),
-      document.getElementById('story4Btn'),
-      document.getElementById('story5Btn'),
-      document.getElementById('story6Btn'),
-      document.getElementById('story7Btn'),
-      document.getElementById('story8Btn'),
-      document.getElementById('story9Btn'),
-      document.getElementById('story10Btn'),
-      document.getElementById('story11Btn'),
-      document.getElementById('story12Btn')
-    ];
-
     const startBtn = document.getElementById('startBtn');
     const pauseBtn = document.getElementById('pauseBtn');
     const resetBtn = document.getElementById('resetBtn');
 
+    // State
+    let activeTab = 1; // 1 = stories 1-12, 2 = stories 13-24
+    let currentStory = 1;
     let chars = [];
     let nextIndex = 0;
     let running = false;
-    let timerId = null;
+    let stepTimerId = null;
+    let eatTimerId = null;
     let speed = parseInt(speedSlider.value, 10);
-    let currentStory = 1;
+    let completedChapters = loadCompleted();
+
+    function loadCompleted() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? new Set(parsed) : new Set();
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveCompleted() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...completedChapters]));
+      } catch (e) {
+        // Ignore storage quota / privacy errors
+      }
+    }
+
+    function updateCrystalUI(justUnlockedNr = null) {
+      let count = 0;
+      const slots = crystalsContainer.querySelectorAll('.crystal-slot');
+      slots.forEach(slot => {
+        const ch = parseInt(slot.dataset.chapter, 10);
+        const unlocked = completedChapters.has(ch);
+        slot.classList.toggle('unlocked', unlocked);
+        slot.classList.remove('just-unlocked');
+        if (unlocked) {
+          count++;
+          if (ch === justUnlockedNr) {
+            void slot.offsetWidth; // trigger reflow for animation
+            slot.classList.add('just-unlocked');
+          }
+        }
+      });
+      crystalLabel.textContent = `Lichtkristallen: ${count} / 6`;
+    }
+
+    function renderStoryButtons() {
+      storyGrid.innerHTML = '';
+      const start = activeTab === 1 ? 1 : 13;
+      const end = activeTab === 1 ? 12 : 24;
+
+      for (let nr = start; nr <= end; nr++) {
+        const meta = storyMeta[nr];
+        const btn = document.createElement('button');
+        btn.className = `story-btn ${meta.color}${nr === currentStory ? ' active' : ''}`;
+        const isDone = completedChapters.has(nr);
+        btn.innerHTML = `
+          <span class="num">${nr}</span>
+          <span>${meta.icon} ${meta.title}</span>
+          ${isDone ? '<span class="done-dot" title="Uitgelezen">✅</span>' : ''}
+        `;
+        btn.addEventListener('click', () => loadStory(nr));
+        storyGrid.appendChild(btn);
+      }
+    }
+
+    function setTab(tabNr, autoLoadFirst = false) {
+      activeTab = tabNr;
+      tab1Btn.classList.toggle('active', tabNr === 1);
+      tab1Btn.setAttribute('aria-selected', String(tabNr === 1));
+      tab2Btn.classList.toggle('active', tabNr === 2);
+      tab2Btn.setAttribute('aria-selected', String(tabNr === 2));
+      crystalBar.classList.toggle('visible', tabNr === 2);
+
+      if (autoLoadFirst) {
+        const firstNr = tabNr === 1 ? 1 : 13;
+        loadStory(firstNr);
+      } else {
+        renderStoryButtons();
+      }
+    }
 
     function updateInfo(text) {
       infoEl.textContent = text;
     }
 
+    function updateProgressBar() {
+      if (!chars.length) {
+        progressFill.style.width = '0%';
+        return;
+      }
+      const pct = Math.min(100, Math.round((nextIndex / chars.length) * 100));
+      progressFill.style.width = `${pct}%`;
+    }
+
     function loadStory(nr) {
       stop();
+      currentStory = nr;
+
+      // Sync tab if navigating across boundary
+      const desiredTab = nr <= 12 ? 1 : 2;
+      if (activeTab !== desiredTab) {
+        activeTab = desiredTab;
+        tab1Btn.classList.toggle('active', activeTab === 1);
+        tab2Btn.classList.toggle('active', activeTab === 2);
+        crystalBar.classList.toggle('visible', activeTab === 2);
+      }
+
       storyEl.innerHTML = '';
-      wrapEl.classList.remove('celebrate');
-      wrapEl.querySelector('.celebrate')?.remove();
+      celebrationBanner.classList.remove('visible');
       chars = [];
       nextIndex = 0;
-      currentStory = nr;
+
+      const meta = storyMeta[nr];
+      storyBadge.textContent = `${meta.icon} Verhaal ${nr}: ${meta.title}`;
 
       const text = stories[nr];
       const frag = document.createDocumentFragment();
@@ -398,184 +937,252 @@ const celebrationTexts = {
       }
       storyEl.appendChild(frag);
 
+      renderStoryButtons();
+      updateProgressBar();
+
       requestAnimationFrame(() => {
-        placePacmanAt(nextIndex, true);
+        placePacmanAt(0, true);
         updateInfo(`Verhaal ${nr} geladen. Druk op Start.`);
       });
     }
 
+    // Coordinates computed relative to storyWrap (Pac-Man's offsetParent)
     function getCharPos(idx) {
       if (idx < 0 || idx >= chars.length) return null;
       const el = chars[idx];
-      const parentRect = storyEl.getBoundingClientRect();
+      const wrapRect = wrapEl.getBoundingClientRect();
       const rect = el.getBoundingClientRect();
-      const x = rect.left - parentRect.left - 12;
-      const y = rect.top - parentRect.top + rect.height / 2 - 4;
+      const x = rect.left - wrapRect.left + rect.width / 2;
+      const y = rect.top - wrapRect.top + rect.height / 2;
       return { x, y, el };
     }
 
     function placePacmanAt(idx, instant = false) {
-      let target = null;
-      const fallbackIndex = Math.max(0, idx);
+      if (!chars.length) return false;
+      const clampedIdx = Math.min(Math.max(0, idx), chars.length - 1);
+      const pos = getCharPos(clampedIdx);
+      if (!pos) return false;
 
-      for (let i = fallbackIndex; i < chars.length; i++) {
-        const pos = getCharPos(i);
-        if (pos && !chars[i].classList.contains('eaten')) {
-          target = pos;
-          break;
-        }
-      }
-
-      if (!target) return false;
-      pacmanEl.style.transition = instant ? 'none' : 'transform 180ms ease';
-      pacmanEl.style.transform = `translate(${target.x}px, ${target.y}px)`;
+      const interval = Math.max(35, Math.floor(1000 / speed));
+      const moveMs = Math.min(180, Math.floor(interval * 0.75));
+      pacmanEl.style.transition = instant ? 'none' : `transform ${moveMs}ms linear`;
+      pacmanEl.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
       return true;
     }
+
+    function finishStory() {
+      stop();
+      updateProgressBar();
+      updateInfo('Hoera! Alle lettertjes zijn opgegeten. 🎉');
+
+      const wasCrystalUnlocked = completedChapters.has(currentStory);
+      completedChapters.add(currentStory);
+      saveCompleted();
+
+      const unlockedNow = CRYSTAL_CHAPTERS.includes(currentStory) && !wasCrystalUnlocked
+        ? currentStory
+        : null;
+      updateCrystalUI(unlockedNow);
+      renderStoryButtons();
+
+      celebrationMsg.textContent = celebrationTexts[currentStory] || '🎉 Goed gedaan!';
+      if (currentStory < 24) {
+        nextStoryBtn.style.display = 'inline-block';
+        nextStoryBtn.textContent = `Volgend verhaal (${currentStory + 1}) →`;
+      } else {
+        nextStoryBtn.style.display = 'inline-block';
+        nextStoryBtn.textContent = 'Terug naar verhaal 1 ↺';
+      }
+      celebrationBanner.classList.add('visible');
+
+      // Beloning afhankelijk van snelheid
+      if (speed <= 3) {
+        launchStars();
+      } else if (speed <= 7) {
+        pacmanDance();
+      } else {
+        launchConfetti();
+      }
+    }
+
     function eatNext() {
+      if (!running) return;
+
       while (nextIndex < chars.length && chars[nextIndex].classList.contains('eaten')) {
         nextIndex++;
       }
+
       if (nextIndex >= chars.length) {
-        stop();
-        updateInfo('Hoera! Alle lettertjes zijn opgegeten. 🎉');
-        wrapEl.classList.add('celebrate');
-        wrapEl.querySelector('.celebrate')?.remove();
-        const surprise = document.createElement('div');
-        surprise.className = 'celebrate';
-        surprise.style.position = 'absolute';
-        surprise.style.top = '10px';
-        surprise.style.left = '50%';
-        surprise.style.transform = 'translateX(-50%)';
-        surprise.style.fontSize = '1.6rem';
-        surprise.style.color = '#d94da5';
-        surprise.style.animation = 'pop 1s ease-in-out';
-        surprise.textContent = celebrationTexts[currentStory] || "🎉 Goed gedaan!";
-        wrapEl.appendChild(surprise);
-        // Beloning afhankelijk van snelheid
-        if (speed <= 3) {
-           launchStars();
-        } else if (speed <= 7) {
-           pacmanDance();
-        } else {
-          launchConfetti();
+        finishStory();
+        return;
+      }
+
+      const currentIdx = nextIndex;
+      placePacmanAt(currentIdx, false);
+
+      const interval = Math.max(35, Math.floor(1000 / speed));
+      const eatDelay = Math.min(140, Math.floor(interval * 0.65));
+
+      clearTimeout(eatTimerId);
+      eatTimerId = setTimeout(() => {
+        if (!running) return;
+        if (chars[currentIdx]) {
+          chars[currentIdx].classList.add('eaten');
         }
-        return;
-      }
+        nextIndex = currentIdx + 1;
+        updateProgressBar();
 
-      placePacmanAt(nextIndex, false);
-
-      const pos = getCharPos(nextIndex);
-      if (!pos) {
-        nextIndex++;
-        scheduleNext();
-        return;
-      }
-
-      setTimeout(() => {
-        pos.el.classList.add('eaten');
-        nextIndex++;
-        scheduleNext();
-      }, 180);
+        if (nextIndex >= chars.length) {
+          finishStory();
+        } else {
+          scheduleNext();
+        }
+      }, eatDelay);
     }
 
     function scheduleNext() {
-      clearTimeout(timerId);
+      clearTimeout(stepTimerId);
       if (!running) return;
-      const interval = Math.max(60, Math.floor(1000 / speed));
-      timerId = setTimeout(eatNext, interval);
+      const interval = Math.max(35, Math.floor(1000 / speed));
+      const eatDelay = Math.min(140, Math.floor(interval * 0.65));
+      const waitMs = Math.max(10, interval - eatDelay);
+      stepTimerId = setTimeout(eatNext, waitMs);
     }
 
     function start() {
-      if (!running) {
-        running = true;
-        updateInfo(`Bezig… snelheid: ${speed} letter(s)/sec.`);
-        scheduleNext();
+      if (running) return;
+      if (nextIndex >= chars.length) {
+        reset();
       }
+      running = true;
+      pacmanEl.classList.remove('paused');
+      celebrationBanner.classList.remove('visible');
+      updateInfo(`Bezig… snelheid: ${speed} letter(s)/sec.`);
+      eatNext();
     }
 
     function stop() {
       running = false;
-      clearTimeout(timerId);
+      clearTimeout(stepTimerId);
+      clearTimeout(eatTimerId);
+      pacmanEl.classList.add('paused');
     }
 
     function pause() {
       stop();
-      updateInfo('Gepauzeerd.');
+      updateInfo('Gepauzeerd. Druk op Start om verder te lezen.');
     }
 
     function reset() {
       stop();
       chars.forEach(el => el.classList.remove('eaten'));
       nextIndex = 0;
-      placePacmanAt(nextIndex, true);
-      wrapEl.classList.remove('celebrate');
-      wrapEl.querySelector('.celebrate')?.remove();
+      updateProgressBar();
+      celebrationBanner.classList.remove('visible');
+      placePacmanAt(0, true);
       updateInfo('Status: klaar om te starten.');
     }
 
+    // Celebration Effects
+    function launchStars() {
+      const rect = wrapEl.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2 + window.scrollX;
+      const centerY = rect.top + rect.height / 2 + window.scrollY;
+      for (let i = 0; i < 22; i++) {
+        const star = document.createElement('div');
+        star.textContent = i % 3 === 0 ? '💎' : '✨';
+        star.style.position = 'absolute';
+        star.style.left = `${centerX}px`;
+        star.style.top = `${centerY}px`;
+        star.style.fontSize = `${18 + Math.random() * 18}px`;
+        star.style.pointerEvents = 'none';
+        star.style.zIndex = '9999';
+        star.style.animation = `starburst ${1.8 + Math.random() * 1.4}s ease-out forwards`;
+        star.style.setProperty('--dx', `${Math.random() * 340 - 170}px`);
+        star.style.setProperty('--dy', `${Math.random() * 300 - 150}px`);
+        document.body.appendChild(star);
+        setTimeout(() => star.remove(), 3500);
+      }
+    }
+
+    function pacmanDance() {
+      const baseTransform = pacmanEl.style.transform;
+      pacmanEl.style.transition = 'transform 700ms ease, filter 700ms ease';
+      pacmanEl.style.transform = `${baseTransform} scale(1.7) rotate(720deg)`;
+      pacmanEl.style.filter = 'hue-rotate(180deg)';
+      setTimeout(() => {
+        pacmanEl.style.transform = baseTransform;
+        pacmanEl.style.filter = 'none';
+      }, 900);
+    }
+
+    function launchConfetti() {
+      const emojis = ['🎊', '🎉', '✨', '💖', '💎'];
+      for (let i = 0; i < 36; i++) {
+        const conf = document.createElement('div');
+        conf.textContent = emojis[i % emojis.length];
+        conf.style.position = 'fixed';
+        conf.style.left = `${Math.random() * 100}vw`;
+        conf.style.top = '-40px';
+        conf.style.fontSize = `${20 + Math.random() * 10}px`;
+        conf.style.pointerEvents = 'none';
+        conf.style.zIndex = '9999';
+        conf.style.animation = `fall ${2 + Math.random() * 2}s linear forwards`;
+        document.body.appendChild(conf);
+        setTimeout(() => conf.remove(), 4500);
+      }
+    }
+
+    // Event Listeners
+    tab1Btn.addEventListener('click', () => setTab(1, true));
+    tab2Btn.addEventListener('click', () => setTab(2, true));
+
+    resetProgressBtn.addEventListener('click', () => {
+      completedChapters.clear();
+      saveCompleted();
+      updateCrystalUI();
+      renderStoryButtons();
+    });
+
+    startBtn.addEventListener('click', start);
+    pauseBtn.addEventListener('click', pause);
+    resetBtn.addEventListener('click', reset);
+
+    nextStoryBtn.addEventListener('click', () => {
+      const nextNr = currentStory < 24 ? currentStory + 1 : 1;
+      loadStory(nextNr);
+    });
+
+    speedSlider.addEventListener('input', (e) => {
+      speed = parseInt(e.target.value, 10);
+      speedLabel.textContent = speed;
+      if (running) {
+        updateInfo(`Bezig… snelheid: ${speed} letter(s)/sec.`);
+      }
+    });
+
+    // Keyboard shortcuts: Space = Start/Pause, R = Reset
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (running) pause();
+        else start();
+      } else if (e.key.toLowerCase() === 'r') {
+        e.preventDefault();
+        reset();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      placePacmanAt(Math.min(nextIndex, chars.length - 1), true);
+    });
+
     window.onload = () => {
-      storyButtons.forEach((btn, i) => {
-        btn.addEventListener('click', () => loadStory(i + 1));
-      });
-
-      startBtn.addEventListener('click', start);
-      pauseBtn.addEventListener('click', pause);
-      resetBtn.addEventListener('click', reset);
-
-      speedSlider.addEventListener('input', (e) => {
-        speed = parseInt(e.target.value, 10);
-        speedLabel.textContent = speed;
-        if (running) {
-          updateInfo(`Bezig… snelheid: ${speed} letter(s)/sec.`);
-          scheduleNext();
-        }
-      });
-
+      updateCrystalUI();
+      setTab(1, false);
       loadStory(1);
-      window.addEventListener('resize', () => placePacmanAt(nextIndex, true));
     };
-
-function launchStars() {
-  for (let i = 0; i < 20; i++) {
-    const star = document.createElement('div');
-    star.textContent = '✨';
-    star.style.position = 'absolute';
-    star.style.left = (wrapEl.offsetLeft + wrapEl.offsetWidth/2) + 'px';
-    star.style.top = (wrapEl.offsetTop + wrapEl.offsetHeight/2) + 'px';
-    star.style.fontSize = (20 + Math.random()*20) + 'px'; // variatie in grootte
-    star.style.animation = `starburst ${3 + Math.random()*2}s ease-out forwards`;
-    star.style.setProperty('--dx', (Math.random()*300-150) + 'px');
-    star.style.setProperty('--dy', (Math.random()*300-150) + 'px');
-    document.body.appendChild(star);
-    setTimeout(() => star.remove(), 5000); // cleanup na 5s
-  }
-}
-
-function pacmanDance() {
-  pacmanEl.style.transition = 'transform 0.8s ease, filter 0.8s ease';
-  pacmanEl.style.transform += ' scale(1.6) rotate(720deg)';
-  pacmanEl.style.filter = 'hue-rotate(180deg)'; // kleurtje erbij
-
-  setTimeout(() => {
-    pacmanEl.style.transform = pacmanEl.style.transform.replace(/scale.*|rotate.*$/, '');
-    pacmanEl.style.filter = 'none';
-  }, 1000);
-}
-
-function launchConfetti() {
-  for (let i = 0; i < 40; i++) {
-    const conf = document.createElement('div');
-    conf.textContent = '🎊';
-    conf.style.position = 'absolute';
-    conf.style.left = Math.random() * window.innerWidth + 'px';
-    conf.style.top = '-40px';
-    conf.style.fontSize = '24px';
-    conf.style.animation = `fall ${2 + Math.random()*2}s linear forwards`;
-    document.body.appendChild(conf);
-    setTimeout(() => conf.remove(), 8000);
-  }
-}
-
   </script>
 </body>
 </html>
