@@ -97,6 +97,7 @@ async function main() {
       adventureTexts: Object.values(stories).slice(12).concat(Object.values(celebrationTexts).slice(12)),
       adventureIntros: [13, 25, 37].map(n => stories[n]),
       gardenChapters: Object.values(stories).slice(24, 36),
+      spainChapters: Object.values(stories).slice(36, 48),
       newStories: Object.values(stories).slice(24).map(s => s.trim().split(/\\s+/).length)
     })`);
     const ids = Array.from({ length: 48 }, (_, i) => i + 1);
@@ -114,6 +115,12 @@ async function main() {
     assert.match(data.adventureIntros[0], /Louise was een jaar ouder dan Julia/);
     assert.match(data.gardenChapters[0], /Bommie, de oma van Julia en Louise/);
     assert.ok(data.gardenChapters.filter(text => /\bBommie\b/.test(text)).length >= 4);
+    for (const name of ['Elena', 'Robbe', 'Jaro']) {
+      assert.match(data.spainChapters[0], new RegExp(`\\b${name}\\b`));
+      assert.ok(data.spainChapters.filter(text => new RegExp(`\\b${name}\\b`).test(text)).length >= 3);
+    }
+    assert.match(data.spainChapters[7], /de mama van Robbe en Jaro/);
+    assert.match(data.spainChapters[7], /België geboren.*familie komt uit Congo/);
     assert.ok(data.newStories.every(count => count >= 40 && count <= 85), 'New chapters should be short');
 
     await evaluate("localStorage.setItem(STORAGE_KEY, JSON.stringify([15, 17, 19, 21, 22, 24])); location.reload()");
