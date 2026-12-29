@@ -117,10 +117,12 @@ async function main() {
       stars: STAR_CHAPTERS,
       suns: SUN_CHAPTERS,
       photos: PHOTO_CHAPTERS,
+      music: MUSIC_CHAPTERS,
       crystalSlots: [...crystalsContainer.querySelectorAll('[data-chapter]')].map(e => Number(e.dataset.chapter)),
       starSlots: [...starsContainer.querySelectorAll('[data-chapter]')].map(e => Number(e.dataset.chapter)),
       sunSlots: [...sunsContainer.querySelectorAll('[data-chapter]')].map(e => Number(e.dataset.chapter)),
       photoSlots: [...photosContainer.querySelectorAll('[data-chapter]')].map(e => Number(e.dataset.chapter)),
+      musicSlots: [...musicContainer.querySelectorAll('[data-chapter]')].map(e => Number(e.dataset.chapter)),
       allStoryTexts: Object.values(stories).concat(Object.values(storyMeta).map(meta => meta.title), Object.values(celebrationTexts)),
       adventureTexts: Object.values(stories).slice(12).concat(Object.values(celebrationTexts).slice(12)),
       adventureIntros: [13, 25, 37].map(n => stories[n]),
@@ -128,9 +130,10 @@ async function main() {
       gardenChapters: Object.values(stories).slice(24, 36),
       spainChapters: Object.values(stories).slice(36, 48),
       congoChapters: Object.values(stories).slice(48, 60),
+      concertChapters: Object.values(stories).slice(60, 72),
       newStories: Object.values(stories).slice(24).map(s => s.trim().split(/\\s+/).length)
     })`);
-    const ids = Array.from({ length: 60 }, (_, i) => i + 1);
+    const ids = Array.from({ length: 72 }, (_, i) => i + 1);
     assert.deepEqual(data.ids, ids);
     assert.deepEqual(data.meta, ids);
     assert.deepEqual(data.messages, ids);
@@ -138,10 +141,12 @@ async function main() {
     assert.deepEqual(data.stars, [26, 28, 30, 32, 34, 36]);
     assert.deepEqual(data.suns, [38, 40, 42, 44, 46, 48]);
     assert.deepEqual(data.photos, [50, 52, 54, 56, 58, 60]);
+    assert.deepEqual(data.music, [62, 64, 66, 68, 70, 72]);
     assert.deepEqual(data.crystalSlots, data.crystals);
     assert.deepEqual(data.starSlots, data.stars);
     assert.deepEqual(data.sunSlots, data.suns);
     assert.deepEqual(data.photoSlots, data.photos);
+    assert.deepEqual(data.musicSlots, data.music);
     assert.ok(data.adventureTexts.every(text => !/\bLina\b/.test(text)), 'Louise replaces Lina in the adventures');
     assert.ok(data.allStoryTexts.every(text => !/\bNoor\b/.test(text)), 'Elena replaces Noor in all stories');
     assert.ok(data.adventureIntros.every(text => /Julia/.test(text) && /zus Louise/.test(text)));
@@ -175,6 +180,10 @@ async function main() {
     assert.ok(data.congoChapters.filter(text => /\bBommie\b/.test(text)).length >= 3);
     assert.match(data.congoChapters[4], /Odzala-Kokoua/);
     assert.match(data.congoChapters[5], /rivier Mambili/);
+    for (const name of ['Julia', 'Louise', 'Elena', 'Robbe', 'Jaro']) {
+      assert.match(data.concertChapters[0], new RegExp(`\\b${name}\\b`));
+      assert.ok(data.concertChapters.filter(text => new RegExp(`\\b${name}\\b`).test(text)).length >= 3);
+    }
     assert.ok(data.newStories.every(count => count >= 40 && count <= 85), 'New chapters should be short');
 
     await evaluate("localStorage.setItem(STORAGE_KEY, JSON.stringify([15, 17, 19, 21, 22, 24])); location.reload()");
@@ -270,8 +279,37 @@ async function main() {
     assert.equal(await evaluate("storyBadge.textContent.includes('Verhaal 49')"), true);
     assert.equal(await evaluate("tab5Btn.getAttribute('aria-selected')"), 'true');
 
+    await evaluate("tab6Btn.click()");
+    assert.equal(await evaluate("storyGrid.querySelectorAll('.story-btn').length"), 12);
+    assert.equal(await evaluate("musicLabel.textContent"), 'Muzieknoten: 0 / 6');
+    assert.equal(await evaluate("musicBar.classList.contains('visible') && !photoBar.classList.contains('visible')"), true);
+    assert.equal(await evaluate("storyBadge.textContent.includes('Verhaal 61')"), true);
+    await evaluate("nextIndex = chars.length - 1; startBtn.click()");
+    await waitFor("celebrationBanner.classList.contains('visible')");
+    assert.equal(await evaluate("musicLabel.textContent"), 'Muzieknoten: 0 / 6');
+    await evaluate("nextStoryBtn.click()");
+    assert.equal(await evaluate("storyBadge.textContent.includes('Verhaal 62')"), true);
+
+    for (let i = 0; i < data.music.length; i++) {
+      const chapter = data.music[i];
+      await evaluate(`loadStory(${chapter}); nextIndex = chars.length - 1; startBtn.click()`);
+      await waitFor("celebrationBanner.classList.contains('visible')");
+      assert.equal(await evaluate("musicLabel.textContent"), `Muzieknoten: ${i + 1} / 6`);
+      assert.equal(await evaluate(`musicContainer.querySelector('[data-chapter="${chapter}"]').classList.contains('just-unlocked')`), true);
+    }
+    await evaluate("loadStory(72); nextIndex = chars.length - 1; startBtn.click()");
+    await waitFor("celebrationBanner.classList.contains('visible')");
+    assert.equal(await evaluate("musicLabel.textContent"), 'Muzieknoten: 6 / 6');
+    assert.equal(await evaluate("musicContainer.querySelector('[data-chapter=\"72\"]').classList.contains('just-unlocked')"), false);
+    assert.equal(await evaluate("nextStoryBtn.textContent"), 'Terug naar verhaal 61 ↺');
+    await evaluate("nextStoryBtn.click()");
+    assert.equal(await evaluate("storyBadge.textContent.includes('Verhaal 61')"), true);
+    assert.equal(await evaluate("tab6Btn.getAttribute('aria-selected')"), 'true');
+
     await evaluate("location.reload()");
     await waitFor("document.readyState === 'complete' && document.querySelectorAll('.story-btn').length === 12");
+    await evaluate("tab6Btn.click()");
+    assert.equal(await evaluate("musicLabel.textContent"), 'Muzieknoten: 6 / 6');
     await evaluate("tab5Btn.click()");
     assert.equal(await evaluate("photoLabel.textContent"), 'Fotostickers: 6 / 6');
     await evaluate("tab4Btn.click()");
@@ -293,7 +331,7 @@ async function main() {
     assert.equal(await evaluate("tab2Btn.getAttribute('aria-selected')"), 'true');
 
     await setWidth(390);
-    await evaluate("tab5Btn.click()");
+    await evaluate("tab6Btn.click()");
     assert.equal(await evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), true);
     await setWidth(320);
     assert.equal(await evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), true);
@@ -312,7 +350,9 @@ async function main() {
     })()`);
     assert.ok(nextLine, 'Expected a wrapped line on mobile');
     assertOpeningVisible(nextLine);
-    await evaluate("resetPhotoProgressBtn.click()");
+    await evaluate("resetMusicProgressBtn.click()");
+    assert.equal(await evaluate("musicLabel.textContent"), 'Muzieknoten: 0 / 6');
+    await evaluate("tab5Btn.click()");
     assert.equal(await evaluate("photoLabel.textContent"), 'Fotostickers: 0 / 6');
     await evaluate("tab4Btn.click()");
     assert.equal(await evaluate("sunLabel.textContent"), 'Zonnetjes: 0 / 6');

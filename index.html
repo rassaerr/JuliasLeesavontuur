@@ -508,6 +508,9 @@
       <button id="tab5Btn" class="tab-btn" role="tab" aria-selected="false">
         📷 De vijf in Congo (49–60)
       </button>
+      <button id="tab6Btn" class="tab-btn" role="tab" aria-selected="false">
+        🎵 Bommie zingt in Leuven (61–72)
+      </button>
     </div>
 
     <!-- Crystal Progress Bar (shown on Tab 2) -->
@@ -566,6 +569,20 @@
       <button id="resetPhotoProgressBtn" class="reset-progress-btn" title="Wis alle uitgelezen verhalen en beloningen">Wis alle voortgang</button>
     </div>
 
+    <!-- Music Progress Bar (shown on Tab 6) -->
+    <div id="musicBar" class="crystal-bar" aria-label="Voortgang muzieknoten">
+      <span class="crystal-label" id="musicLabel">Muzieknoten: 0 / 6</span>
+      <div class="crystals" id="musicContainer">
+        <div class="crystal-slot" data-chapter="62" title="Muzieknoot 1 (hoofdstuk 62)">🎵</div>
+        <div class="crystal-slot" data-chapter="64" title="Muzieknoot 2 (hoofdstuk 64)">🎵</div>
+        <div class="crystal-slot" data-chapter="66" title="Muzieknoot 3 (hoofdstuk 66)">🎵</div>
+        <div class="crystal-slot" data-chapter="68" title="Muzieknoot 4 (hoofdstuk 68)">🎵</div>
+        <div class="crystal-slot" data-chapter="70" title="Muzieknoot 5 (hoofdstuk 70)">🎵</div>
+        <div class="crystal-slot" data-chapter="72" title="Muzieknoot 6 (hoofdstuk 72)">🎵</div>
+      </div>
+      <button id="resetMusicProgressBtn" class="reset-progress-btn" title="Wis alle uitgelezen verhalen en beloningen">Wis alle voortgang</button>
+    </div>
+
     <!-- Story Buttons Grid -->
     <div id="storyGrid" class="story-grid" role="group" aria-label="Verhalen"></div>
 
@@ -616,7 +633,7 @@
       .filter(line => line)
       .join(' ');
 
-    // Losse verhalen en vier avonturen van elk twaalf hoofdstukken
+    // Losse verhalen en vijf avonturen van elk twaalf hoofdstukken
     const stories = {
       // --- Losse verhalen (1–12) ---
       1: clean(`Luna zat in haar geheime clubhuis en keek naar haar laptop.
@@ -1004,7 +1021,80 @@
         Louise, Julia en Elena toonden hun tekeningen en foto's van het bos.
         Ook Amina vertelde wat zij had ontdekt.
         “Samen hebben we veel gezien,” zei ze.
-        De zes vrienden bladerden nog één keer door hun reisboek.`)
+        De zes vrienden bladerden nog één keer door hun reisboek.`),
+
+      // --- Bommie zingt in Leuven (61–72) ---
+      61: clean(`Bommie zong thuis een lied voor haar koor.
+        Binnenkort gaf het koor een belangrijk concert in Leuven.
+        Bommie was sopraan: zij zong met een hoge stem.
+        Ze mocht zelfs een stukje alleen zingen.
+        Julia, Louise, Elena, Robbe en Jaro luisterden.
+        Bommie was de oma van alle vijf.
+        “Wij komen allemaal kijken!” riepen de vijf.`),
+      62: clean(`Op de dag van het concert oefende Bommie nog even.
+        Haar muziek stond op bladen in een blauwe map.
+        Die bladen noem je een partituur.
+        Bommie legde de map op tafel en trok haar jas aan.
+        De vijf kinderen wachtten al met hun fietsen.
+        “Daar gaan we,” zei Bommie. “Op naar Leuven!”`),
+      63: clean(`Bommie en de kinderen fietsten naar het concert.
+        Opeens klonk er een zacht gesis. Haar achterband werd helemaal plat.
+        “Oei, een lekke band!” zei Bommie. Ze stapte af.
+        Samen gingen ze op een veilige plek staan.
+        Robbe keek naar de band. “Zo kan je niet verder fietsen.”
+        Wat moesten ze nu doen?`),
+      64: clean(`Elena zag een bushalte iets verderop.
+        Jaro keek hoe laat de bus naar Leuven kwam.
+        “Die komt zo!” riep hij. Samen zetten ze hun fietsen op slot.
+        Bommie kocht kaartjes en ze stapten op de bus.
+        Vanuit het raam zag Julia de huizen van de stad dichterbij komen.
+        “We zijn er bijna!”`),
+      65: clean(`Bij de concertzaal stapten ze uit de bus.
+        Louise hielp Bommie haar tas dragen.
+        Binnen deed Bommie haar tas open. Ze keek nog eens.
+        “Mijn blauwe map!” riep ze. “Mijn partituur zit er niet in.”
+        “Die lag thuis op tafel,” zei Julia.
+        Het concert begon al gauw. Hoe vonden ze nu de muziek?`),
+      66: clean(`Robbe zag de dirigent van het koor en liep met Bommie naar hem toe.
+        “Hebben jullie misschien nog een partituur?” vroeg hij.
+        “De muziek staat op mijn telefoon,” zei de dirigent.
+        Jaro wees naar de balie van de concertzaal.
+        “Kunnen ze die daar afdrukken?”
+        De dirigent stuurde het bestand naar een medewerker van de zaal.`),
+      67: clean(`Bij de balie kwamen de bladen uit de printer.
+        Elena keek naar de nummers en legde ze in de juiste volgorde.
+        Bommie bladerde erdoor. “Ja, dit is mijn muziek!”
+        Ze bedankte de medewerker en de kinderen.
+        Nu kon ze zich bij het koor voegen.
+        Maar toen ze wilde zingen, voelde ze een kriebel in haar keel.`),
+      68: clean(`“Kuch, kuch!” Bommie probeerde een hoge noot.
+        Maar de kriebelhoest liet haar niet zingen.
+        “O nee,” zei ze. “Wat nu met mijn stukje alleen?”
+        De dirigent luisterde naar haar.
+        “Neem even rust,” zei hij. “We kijken straks hoe het gaat.”
+        Bommie ging samen met de kinderen naar een rustige plek.`),
+      69: clean(`Louise haalde een glas water. Robbe schoof een stoel bij.
+        Bommie ging zitten en nam een slokje.
+        De vijf bleven bij haar en praatten zachtjes.
+        “We helpen je graag,” zei Elena.
+        “En als zingen niet lukt, is dat ook goed,” zei Julia.
+        Bommie glimlachte. Wat was ze blij met hen.`),
+      70: clean(`Na een tijdje voelde Bommie zich beter.
+        De kriebel was minder. Ze neuriede heel zacht een paar tonen.
+        “Dat gaat al beter,” zei ze. “Ik wil straks graag proberen te zingen.”
+        “Goed,” zei de dirigent. “Maar je mag stoppen als het niet gaat.”
+        Jaro gaf haar de partituur. Bommie knikte.`),
+      71: clean(`Het koor oefende nog één keer voor de zaal openging.
+        Bommie zong rustig mee. Ze hoefde niet meer te hoesten.
+        Toen kwam haar stukje alleen. Haar hoge stem klonk helder.
+        De dirigent glimlachte. “Ben je klaar voor het concert?”
+        “Ja,” zei Bommie. De vijf zwaaiden naar haar vanuit de zaal.`),
+      72: clean(`De zaal in Leuven zat vol mensen.
+        Het koor zong en Bommie stond vooraan.
+        Toen haar stukje alleen begon, luisterde iedereen stil.
+        Haar hoge stem vulde de zaal. Daarna klonk een luid applaus.
+        De vijf klapten en zwaaiden. Bommie straalde.
+        “Dank jullie wel,” zei ze na het concert. “Wat een team!”`)
     };
 
     const storyMeta = {
@@ -1071,7 +1161,20 @@
       57: { title: "Een tekening op de vlucht", icon: "💨", color: "roze" },
       58: { title: "Gevonden! (Foto 5)", icon: "📄", color: "mint" },
       59: { title: "Het boek is bijna klaar", icon: "✏️", color: "lila" },
-      60: { title: "Samen vertellen (Foto 6)", icon: "📷", color: "roze" }
+      60: { title: "Samen vertellen (Foto 6)", icon: "📷", color: "roze" },
+
+      61: { title: "Bommie oefent", icon: "🎤", color: "mint" },
+      62: { title: "De blauwe map (Noot 1)", icon: "🎼", color: "lila" },
+      63: { title: "Een lekke band", icon: "🚲", color: "roze" },
+      64: { title: "De bus naar Leuven (Noot 2)", icon: "🚌", color: "mint" },
+      65: { title: "Waar is de muziek?", icon: "🎶", color: "lila" },
+      66: { title: "Een slim idee (Noot 3)", icon: "💡", color: "roze" },
+      67: { title: "De bladen zijn terug", icon: "📄", color: "mint" },
+      68: { title: "Een kriebelhoest (Noot 4)", icon: "🎵", color: "lila" },
+      69: { title: "Even uitrusten", icon: "💧", color: "roze" },
+      70: { title: "Zachtjes neuriën (Noot 5)", icon: "🎶", color: "mint" },
+      71: { title: "De laatste oefening", icon: "🎼", color: "lila" },
+      72: { title: "Het concert (Noot 6)", icon: "🌟", color: "roze" }
     };
 
     const celebrationTexts = {
@@ -1134,13 +1237,26 @@
       57: "💨 Waar is de tekening gebleven?",
       58: "📷 De tekening is weer heel! Fotosticker 5 is van jou!",
       59: "📚 Het reisboek is bijna klaar!",
-      60: "🏆 Het reisboek is klaar! Je hebt alle 6 fotostickers!"
+      60: "🏆 Het reisboek is klaar! Je hebt alle 6 fotostickers!",
+      61: "🎤 Wat klinkt Bommie mooi!",
+      62: "🎵 Op naar Leuven! Je hebt muzieknoot 1!",
+      63: "🚲 Hoe raken ze nu bij het concert?",
+      64: "🎵 De bus brengt hen naar Leuven! Noot 2 is van jou!",
+      65: "🎼 Waar is de partituur gebleven?",
+      66: "🎵 Goed bedacht! Je hebt muzieknoot 3!",
+      67: "📄 Bommie heeft haar muziek terug!",
+      68: "🎵 Tijd voor een beetje rust. Noot 4 is van jou!",
+      69: "💧 Wat fijn dat de vijf bij Bommie zijn!",
+      70: "🎵 Bommie voelt zich beter! Je hebt muzieknoot 5!",
+      71: "🎼 Het koor is klaar voor het concert!",
+      72: "🏆 Bravo, Bommie! Je hebt alle 6 muzieknoten!"
     };
 
     const CRYSTAL_CHAPTERS = [15, 17, 19, 21, 22, 24];
     const STAR_CHAPTERS = [26, 28, 30, 32, 34, 36];
     const SUN_CHAPTERS = [38, 40, 42, 44, 46, 48];
     const PHOTO_CHAPTERS = [50, 52, 54, 56, 58, 60];
+    const MUSIC_CHAPTERS = [62, 64, 66, 68, 70, 72];
     const STORAGE_KEY = 'julia_leesavontuur_progress_v1';
 
     // DOM Elements
@@ -1149,7 +1265,8 @@
     const tab3Btn = document.getElementById('tab3Btn');
     const tab4Btn = document.getElementById('tab4Btn');
     const tab5Btn = document.getElementById('tab5Btn');
-    const tabButtons = [tab1Btn, tab2Btn, tab3Btn, tab4Btn, tab5Btn];
+    const tab6Btn = document.getElementById('tab6Btn');
+    const tabButtons = [tab1Btn, tab2Btn, tab3Btn, tab4Btn, tab5Btn, tab6Btn];
     const crystalBar = document.getElementById('crystalBar');
     const crystalLabel = document.getElementById('crystalLabel');
     const crystalsContainer = document.getElementById('crystalsContainer');
@@ -1162,10 +1279,14 @@
     const photoBar = document.getElementById('photoBar');
     const photoLabel = document.getElementById('photoLabel');
     const photosContainer = document.getElementById('photosContainer');
+    const musicBar = document.getElementById('musicBar');
+    const musicLabel = document.getElementById('musicLabel');
+    const musicContainer = document.getElementById('musicContainer');
     const resetProgressBtn = document.getElementById('resetProgressBtn');
     const resetStarProgressBtn = document.getElementById('resetStarProgressBtn');
     const resetSunProgressBtn = document.getElementById('resetSunProgressBtn');
     const resetPhotoProgressBtn = document.getElementById('resetPhotoProgressBtn');
+    const resetMusicProgressBtn = document.getElementById('resetMusicProgressBtn');
     const storyGrid = document.getElementById('storyGrid');
     const storyEl = document.getElementById('story');
     const storyBadge = document.getElementById('storyBadge');
@@ -1237,6 +1358,7 @@
       updateRewardBar(starsContainer, starLabel, 'Toversterren', justUnlockedNr);
       updateRewardBar(sunsContainer, sunLabel, 'Zonnetjes', justUnlockedNr);
       updateRewardBar(photosContainer, photoLabel, 'Fotostickers', justUnlockedNr);
+      updateRewardBar(musicContainer, musicLabel, 'Muzieknoten', justUnlockedNr);
     }
 
     function renderStoryButtons() {
@@ -1270,6 +1392,7 @@
       starBar.classList.toggle('visible', tabNr === 3);
       sunBar.classList.toggle('visible', tabNr === 4);
       photoBar.classList.toggle('visible', tabNr === 5);
+      musicBar.classList.toggle('visible', tabNr === 6);
 
       if (autoLoadFirst) {
         const firstNr = (tabNr - 1) * 12 + 1;
@@ -1359,6 +1482,7 @@
       if (currentStory === 36) return 25;
       if (currentStory === 48) return 37;
       if (currentStory === 60) return 49;
+      if (currentStory === 72) return 61;
       return currentStory + 1;
     }
 
@@ -1371,7 +1495,7 @@
       completedChapters.add(currentStory);
       saveCompleted();
 
-      const unlockedNow = [...CRYSTAL_CHAPTERS, ...STAR_CHAPTERS, ...SUN_CHAPTERS, ...PHOTO_CHAPTERS].includes(currentStory) && !wasCompleted
+      const unlockedNow = [...CRYSTAL_CHAPTERS, ...STAR_CHAPTERS, ...SUN_CHAPTERS, ...PHOTO_CHAPTERS, ...MUSIC_CHAPTERS].includes(currentStory) && !wasCompleted
         ? currentStory
         : null;
       updateRewardsUI(unlockedNow);
@@ -1539,6 +1663,7 @@
     tab3Btn.addEventListener('click', () => setTab(3, true));
     tab4Btn.addEventListener('click', () => setTab(4, true));
     tab5Btn.addEventListener('click', () => setTab(5, true));
+    tab6Btn.addEventListener('click', () => setTab(6, true));
 
     function resetProgress() {
       completedChapters.clear();
@@ -1550,6 +1675,7 @@
     resetStarProgressBtn.addEventListener('click', resetProgress);
     resetSunProgressBtn.addEventListener('click', resetProgress);
     resetPhotoProgressBtn.addEventListener('click', resetProgress);
+    resetMusicProgressBtn.addEventListener('click', resetProgress);
 
     startBtn.addEventListener('click', start);
     pauseBtn.addEventListener('click', pause);
