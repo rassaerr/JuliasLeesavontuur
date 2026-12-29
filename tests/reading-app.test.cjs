@@ -75,6 +75,19 @@ async function main() {
     const setWidth = width => send('Emulation.setDeviceMetricsOverride', {
       width, height: 900, deviceScaleFactor: 1, mobile: false
     });
+    const openingGeometry = `(() => {
+      const pac = pacmanEl.getBoundingClientRect();
+      const first = chars[0].getBoundingClientRect();
+      const wrap = wrapEl.getBoundingClientRect();
+      return { pacLeft: pac.left, pacRight: pac.right, firstLeft: first.left,
+        innerLeft: wrap.left + wrapEl.clientLeft, eaten: chars[0].classList.contains('eaten') };
+    })()`;
+    const assertOpeningVisible = geometry => {
+      assert.ok(geometry.pacRight <= geometry.firstLeft - 2, `Pac-Man covers the first word: ${JSON.stringify(geometry)}`);
+      assert.ok(geometry.pacLeft >= geometry.innerLeft - 0.5, `Pac-Man is clipped: ${JSON.stringify(geometry)}`);
+      assert.equal(geometry.eaten, false);
+    };
+    const waitForPlacement = () => evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
 
     await send('Page.enable');
     await send('Runtime.enable');
@@ -83,6 +96,18 @@ async function main() {
     await setWidth(1440);
     await send('Page.navigate', { url: pathToFileURL(join(__dirname, '..', 'index.html')).href });
     await waitFor("document.readyState === 'complete' && document.querySelectorAll('.story-btn').length === 12");
+    await waitForPlacement();
+    assertOpeningVisible(await evaluate(openingGeometry));
+    assertOpeningVisible(await evaluate(`(() => { startBtn.click(); return ${openingGeometry}; })()`));
+    await evaluate("resetBtn.click()");
+    assertOpeningVisible(await evaluate(openingGeometry));
+    await evaluate("nextIndex = chars.length - 1; startBtn.click()");
+    await waitFor("celebrationBanner.classList.contains('visible')");
+    await evaluate("nextStoryBtn.click()");
+    await waitForPlacement();
+    assertOpeningVisible(await evaluate(openingGeometry));
+    await delay(1000);
+    assertOpeningVisible(await evaluate(openingGeometry));
 
     const data = await evaluate(`({
       ids: Object.keys(stories).map(Number),
@@ -91,25 +116,30 @@ async function main() {
       crystals: CRYSTAL_CHAPTERS,
       stars: STAR_CHAPTERS,
       suns: SUN_CHAPTERS,
+      photos: PHOTO_CHAPTERS,
       crystalSlots: [...crystalsContainer.querySelectorAll('[data-chapter]')].map(e => Number(e.dataset.chapter)),
       starSlots: [...starsContainer.querySelectorAll('[data-chapter]')].map(e => Number(e.dataset.chapter)),
       sunSlots: [...sunsContainer.querySelectorAll('[data-chapter]')].map(e => Number(e.dataset.chapter)),
+      photoSlots: [...photosContainer.querySelectorAll('[data-chapter]')].map(e => Number(e.dataset.chapter)),
       adventureTexts: Object.values(stories).slice(12).concat(Object.values(celebrationTexts).slice(12)),
       adventureIntros: [13, 25, 37].map(n => stories[n]),
       gardenChapters: Object.values(stories).slice(24, 36),
       spainChapters: Object.values(stories).slice(36, 48),
+      congoChapters: Object.values(stories).slice(48, 60),
       newStories: Object.values(stories).slice(24).map(s => s.trim().split(/\\s+/).length)
     })`);
-    const ids = Array.from({ length: 48 }, (_, i) => i + 1);
+    const ids = Array.from({ length: 60 }, (_, i) => i + 1);
     assert.deepEqual(data.ids, ids);
     assert.deepEqual(data.meta, ids);
     assert.deepEqual(data.messages, ids);
     assert.deepEqual(data.crystals, [15, 17, 19, 21, 22, 24]);
     assert.deepEqual(data.stars, [26, 28, 30, 32, 34, 36]);
     assert.deepEqual(data.suns, [38, 40, 42, 44, 46, 48]);
+    assert.deepEqual(data.photos, [50, 52, 54, 56, 58, 60]);
     assert.deepEqual(data.crystalSlots, data.crystals);
     assert.deepEqual(data.starSlots, data.stars);
     assert.deepEqual(data.sunSlots, data.suns);
+    assert.deepEqual(data.photoSlots, data.photos);
     assert.ok(data.adventureTexts.every(text => !/\bLina\b/.test(text)), 'Louise replaces Lina in the adventures');
     assert.ok(data.adventureIntros.every(text => /Julia/.test(text) && /zus Louise/.test(text) && /Noor/.test(text)));
     assert.match(data.adventureIntros[0], /Louise was een jaar ouder dan Julia/);
@@ -121,6 +151,13 @@ async function main() {
     }
     assert.match(data.spainChapters[7], /de mama van Robbe en Jaro/);
     assert.match(data.spainChapters[7], /België geboren.*familie komt uit Congo/);
+    for (const name of ['Robbe', 'Jaro', 'Elena', 'Julia', 'Louise']) {
+      assert.match(data.congoChapters[0], new RegExp(`\\b${name}\\b`));
+      assert.ok(data.congoChapters.filter(text => new RegExp(`\\b${name}\\b`).test(text)).length >= 3);
+    }
+    assert.match(data.congoChapters[0], /Republiek Congo.*Brazzaville/);
+    assert.match(data.congoChapters[4], /Odzala-Kokoua/);
+    assert.match(data.congoChapters[5], /rivier Mambili/);
     assert.ok(data.newStories.every(count => count >= 40 && count <= 85), 'New chapters should be short');
 
     await evaluate("localStorage.setItem(STORAGE_KEY, JSON.stringify([15, 17, 19, 21, 22, 24])); location.reload()");
@@ -131,6 +168,8 @@ async function main() {
     assert.equal(await evaluate("storyGrid.querySelectorAll('.story-btn').length"), 12);
     assert.equal(await evaluate("starLabel.textContent"), 'Toversterren: 0 / 6');
     assert.equal(await evaluate("storyBadge.textContent.includes('Verhaal 25')"), true);
+    await waitForPlacement();
+    assertOpeningVisible(await evaluate(openingGeometry));
 
     await evaluate("speedSlider.value = '30'; speedSlider.dispatchEvent(new Event('input')); startBtn.click()");
     await delay(300);
@@ -188,8 +227,36 @@ async function main() {
     assert.equal(await evaluate("storyBadge.textContent.includes('Verhaal 37')"), true);
     assert.equal(await evaluate("tab4Btn.getAttribute('aria-selected')"), 'true');
 
+    await evaluate("tab5Btn.click()");
+    assert.equal(await evaluate("storyGrid.querySelectorAll('.story-btn').length"), 12);
+    assert.equal(await evaluate("photoLabel.textContent"), 'Fotostickers: 0 / 6');
+    assert.equal(await evaluate("storyBadge.textContent.includes('Verhaal 49')"), true);
+    await evaluate("nextIndex = chars.length - 1; startBtn.click()");
+    await waitFor("celebrationBanner.classList.contains('visible')");
+    assert.equal(await evaluate("photoLabel.textContent"), 'Fotostickers: 0 / 6');
+    await evaluate("nextStoryBtn.click()");
+    assert.equal(await evaluate("storyBadge.textContent.includes('Verhaal 50')"), true);
+
+    for (let i = 0; i < data.photos.length; i++) {
+      const chapter = data.photos[i];
+      await evaluate(`loadStory(${chapter}); nextIndex = chars.length - 1; startBtn.click()`);
+      await waitFor("celebrationBanner.classList.contains('visible')");
+      assert.equal(await evaluate("photoLabel.textContent"), `Fotostickers: ${i + 1} / 6`);
+      assert.equal(await evaluate(`photosContainer.querySelector('[data-chapter="${chapter}"]').classList.contains('just-unlocked')`), true);
+    }
+    await evaluate("loadStory(60); nextIndex = chars.length - 1; startBtn.click()");
+    await waitFor("celebrationBanner.classList.contains('visible')");
+    assert.equal(await evaluate("photoLabel.textContent"), 'Fotostickers: 6 / 6');
+    assert.equal(await evaluate("photosContainer.querySelector('[data-chapter=\"60\"]').classList.contains('just-unlocked')"), false);
+    assert.equal(await evaluate("nextStoryBtn.textContent"), 'Terug naar verhaal 49 ↺');
+    await evaluate("nextStoryBtn.click()");
+    assert.equal(await evaluate("storyBadge.textContent.includes('Verhaal 49')"), true);
+    assert.equal(await evaluate("tab5Btn.getAttribute('aria-selected')"), 'true');
+
     await evaluate("location.reload()");
     await waitFor("document.readyState === 'complete' && document.querySelectorAll('.story-btn').length === 12");
+    await evaluate("tab5Btn.click()");
+    assert.equal(await evaluate("photoLabel.textContent"), 'Fotostickers: 6 / 6');
     await evaluate("tab4Btn.click()");
     assert.equal(await evaluate("sunLabel.textContent"), 'Zonnetjes: 6 / 6');
     await evaluate("tab3Btn.click()");
@@ -209,11 +276,28 @@ async function main() {
     assert.equal(await evaluate("tab2Btn.getAttribute('aria-selected')"), 'true');
 
     await setWidth(390);
-    await evaluate("tab4Btn.click()");
+    await evaluate("tab5Btn.click()");
     assert.equal(await evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), true);
     await setWidth(320);
     assert.equal(await evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), true);
-    await evaluate("resetSunProgressBtn.click()");
+    await waitForPlacement();
+    assertOpeningVisible(await evaluate(openingGeometry));
+    const nextLine = await evaluate(`(() => {
+      const top = chars[0].getBoundingClientRect().top;
+      const index = chars.findIndex(ch => ch.textContent.trim() && ch.getBoundingClientRect().top > top + 1);
+      if (index < 0) return null;
+      placePacmanAt(index, true);
+      const pac = pacmanEl.getBoundingClientRect();
+      const target = chars[index].getBoundingClientRect();
+      const wrap = wrapEl.getBoundingClientRect();
+      return { pacLeft: pac.left, pacRight: pac.right, firstLeft: target.left,
+        innerLeft: wrap.left + wrapEl.clientLeft, eaten: chars[index].classList.contains('eaten') };
+    })()`);
+    assert.ok(nextLine, 'Expected a wrapped line on mobile');
+    assertOpeningVisible(nextLine);
+    await evaluate("resetPhotoProgressBtn.click()");
+    assert.equal(await evaluate("photoLabel.textContent"), 'Fotostickers: 0 / 6');
+    await evaluate("tab4Btn.click()");
     assert.equal(await evaluate("sunLabel.textContent"), 'Zonnetjes: 0 / 6');
     await evaluate("tab3Btn.click()");
     assert.equal(await evaluate("starLabel.textContent"), 'Toversterren: 0 / 6');
@@ -228,7 +312,7 @@ async function main() {
       chrome.kill('SIGTERM');
       await new Promise(resolve => chrome.once('exit', resolve));
     }
-    await rm(profile, { recursive: true, force: true });
+    await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 }
 

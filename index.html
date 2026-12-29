@@ -313,6 +313,7 @@
       font-size: clamp(21px, 3.6vw, 29px);
       line-height: 1.72;
       letter-spacing: 0.2px;
+      padding-left: 32px;
       user-select: none;
       white-space: normal;
       word-break: normal;
@@ -504,6 +505,9 @@
       <button id="tab4Btn" class="tab-btn" role="tab" aria-selected="false">
         ☀️ Waar is PePeRu? Avontuur in Andalusië (37–48)
       </button>
+      <button id="tab5Btn" class="tab-btn" role="tab" aria-selected="false">
+        📷 De vijf in Congo (49–60)
+      </button>
     </div>
 
     <!-- Crystal Progress Bar (shown on Tab 2) -->
@@ -546,6 +550,20 @@
         <div class="crystal-slot" data-chapter="48" title="Zonnetje 6 (hoofdstuk 48)">☀️</div>
       </div>
       <button id="resetSunProgressBtn" class="reset-progress-btn" title="Wis alle uitgelezen verhalen en beloningen">Wis alle voortgang</button>
+    </div>
+
+    <!-- Photo Progress Bar (shown on Tab 5) -->
+    <div id="photoBar" class="crystal-bar" aria-label="Voortgang fotostickers">
+      <span class="crystal-label" id="photoLabel">Fotostickers: 0 / 6</span>
+      <div class="crystals" id="photosContainer">
+        <div class="crystal-slot" data-chapter="50" title="Fotosticker 1 (hoofdstuk 50)">📷</div>
+        <div class="crystal-slot" data-chapter="52" title="Fotosticker 2 (hoofdstuk 52)">📷</div>
+        <div class="crystal-slot" data-chapter="54" title="Fotosticker 3 (hoofdstuk 54)">📷</div>
+        <div class="crystal-slot" data-chapter="56" title="Fotosticker 4 (hoofdstuk 56)">📷</div>
+        <div class="crystal-slot" data-chapter="58" title="Fotosticker 5 (hoofdstuk 58)">📷</div>
+        <div class="crystal-slot" data-chapter="60" title="Fotosticker 6 (hoofdstuk 60)">📷</div>
+      </div>
+      <button id="resetPhotoProgressBtn" class="reset-progress-btn" title="Wis alle uitgelezen verhalen en beloningen">Wis alle voortgang</button>
     </div>
 
     <!-- Story Buttons Grid -->
@@ -598,7 +616,7 @@
       .filter(line => line)
       .join(' ');
 
-    // Losse verhalen en drie avonturen van elk twaalf hoofdstukken
+    // Losse verhalen en vier avonturen van elk twaalf hoofdstukken
     const stories = {
       // --- Losse verhalen (1–12) ---
       1: clean(`Luna zat in haar geheime clubhuis en keek naar haar laptop.
@@ -912,7 +930,79 @@
         “Wij hebben jou ook gevonden!” lachte Noor.
         PePeRu bedankte Sofía en de gids voor hun hulp.
         Daarna gingen ze samen terug naar het strand.
-        Met hun voeten in het zand vertelden ze elkaar al hun avonturen.`)
+        Met hun voeten in het zand vertelden ze elkaar al hun avonturen.`),
+
+      // --- De vijf in Congo (49–60) ---
+      49: clean(`“Zullen we samen naar Congo gaan?” vroegen Robbe en Jaro.
+        Hun zus Elena en hun nichtjes Julia en Louise wilden graag mee.
+        Met de mama van Robbe en Jaro reisden ze naar de Republiek Congo.
+        Ze kwamen aan in Brazzaville, een grote stad aan de Congorivier.
+        “Kijk eens hoeveel boten!” riep Julia.`),
+      50: clean(`In de stad bezochten ze een bibliotheek.
+        Daar ontmoetten ze Amina. Zij woonde in Brazzaville.
+        Amina liet een boek zien met foto's en tekeningen.
+        “Zullen we samen een reisboek maken?” vroeg Elena.
+        “Dan kunnen we het hier later aan andere kinderen tonen.”
+        Amina vond het een goed idee. Haar mama was gids en ging met hen mee.`),
+      51: clean(`Eerst wandelden ze samen door de stad.
+        Op een plein stonden mensen te praten bij een kraam met fruit.
+        Jaro kocht een schrift voor het reisboek.
+        Louise tekende de kraam op de eerste bladzijde.
+        “We hebben nog veel lege bladzijden,” zei ze.
+        “Genoeg plaats voor onze avonturen!” lachte Robbe.`),
+      52: clean(`Aan de brede Congorivier lagen boten aan de kant.
+        De kinderen maakten met de twee mama's een tochtje.
+        Iedereen droeg een zwemvest. Het water glinsterde in de zon.
+        Amina wees naar een grote boot die voorbijvoer.
+        Julia maakte een foto voor het reisboek.
+        “De rivier lijkt wel een weg van water,” zei Elena.
+        Louise maakte er een tekening van.`),
+      53: clean(`Een paar dagen later vertrokken ze naar het regenwoud.
+        Na een lange rit kwamen ze bij het park Odzala-Kokoua.
+        Daar groeiden veel hoge bomen en viel vaak regen.
+        “In dit grote bos wonen veel dieren,” zei de mama van Amina.
+        Morgen zou ze hen samen met een parkwachter het bos laten zien.`),
+      54: clean(`De volgende ochtend gingen de kinderen met de volwassenen op pad.
+        Ze liepen langs de rivier Mambili.
+        De parkwachter wees naar een afdruk in de zachte grond.
+        “Van wie zou dat spoor zijn?” vroeg Robbe.
+        “Van een olifant,” zei de parkwachter.
+        Amina tekende de vorm na in het reisboek.
+        Verderop klonk het lied van een vogel.`),
+      55: clean(`Ze bleven even stil staan en luisterden.
+        Jaro hoorde de vogel opnieuw. “Daar, hoog in die boom!”
+        Tussen de bladeren zag Louise een vogel met een rode staart.
+        Julia probeerde hem te tekenen. De vogel vloog net weg.
+        “Dan teken ik wat ik onthouden heb,” zei ze.
+        Amina lachte. “Dat is ook goed voor ons boek.”`),
+      56: clean(`Vanaf een veilige plek zagen ze verderop een bosolifant.
+        Hij liep rustig tussen de bomen.
+        De parkwachter vroeg iedereen om stil te blijven en afstand te houden.
+        Robbe maakte voorzichtig een foto.
+        “Wat een grote oren,” fluisterde Elena.
+        Even later verdween de olifant weer in het groen.`),
+      57: clean(`Na de wandeling zaten ze onder een afdak.
+        Louise legde haar tekening van de rivier bij het reisboek.
+        Plots waaide er een windvlaag langs de tafel.
+        De tekening dwarrelde weg, tot achter een lage struik.
+        “O nee, onze rivier!” riep Louise.
+        Amina zag waar het papier was blijven liggen.`),
+      58: clean(`“Ik kan erbij,” zei de parkwachter.
+        Terwijl de kinderen wachtten, pakte hij de tekening.
+        Er zat een klein scheurtje in de hoek.
+        Elena had plakband in haar tas. Samen met Louise maakte ze het papier heel.
+        “Gelukt!” zei Jaro. Hij stopte de tekening goed weg in het reisboek.`),
+      59: clean(`Een paar dagen later waren ze terug in Brazzaville.
+        In de bibliotheek werkten Amina en de vijf kinderen aan hun reisboek.
+        Ze plakten foto's in en schreven bij elke tekening een paar zinnen.
+        “Deze vogel vloog weg voor ik klaar was,” vertelde Julia.
+        “Maar nu staat hij toch in ons boek,” zei Amina.`),
+      60: clean(`In de bibliotheek kwamen andere kinderen en ouders kijken.
+        Robbe en Jaro vertelden over de stad en de brede rivier.
+        Louise, Julia en Elena toonden hun tekeningen en foto's van het bos.
+        Ook Amina vertelde wat zij had ontdekt.
+        “Samen hebben we veel gezien,” zei ze.
+        De zes vrienden bladerden nog één keer door hun reisboek.`)
     };
 
     const storyMeta = {
@@ -966,7 +1056,20 @@
       45: { title: "Cowboyhoeden", icon: "📸", color: "roze" },
       46: { title: "Een belletje (Zon 5)", icon: "🔔", color: "mint" },
       47: { title: "Het treintje", icon: "🚂", color: "lila" },
-      48: { title: "PePeRu is terug! (Zon 6)", icon: "☀️", color: "roze" }
+      48: { title: "PePeRu is terug! (Zon 6)", icon: "☀️", color: "roze" },
+
+      49: { title: "Op reis naar Congo", icon: "✈️", color: "mint" },
+      50: { title: "Een nieuw reisboek (Foto 1)", icon: "📚", color: "lila" },
+      51: { title: "Een plein in de stad", icon: "🍊", color: "roze" },
+      52: { title: "De grote rivier (Foto 2)", icon: "🚤", color: "mint" },
+      53: { title: "Naar het regenwoud", icon: "🌳", color: "lila" },
+      54: { title: "Een spoor in het bos (Foto 3)", icon: "🐾", color: "roze" },
+      55: { title: "De vogel in de boom", icon: "🐦", color: "mint" },
+      56: { title: "De bosolifant (Foto 4)", icon: "🐘", color: "lila" },
+      57: { title: "Een tekening op de vlucht", icon: "💨", color: "roze" },
+      58: { title: "Gevonden! (Foto 5)", icon: "📄", color: "mint" },
+      59: { title: "Het boek is bijna klaar", icon: "✏️", color: "lila" },
+      60: { title: "Samen vertellen (Foto 6)", icon: "📷", color: "roze" }
     };
 
     const celebrationTexts = {
@@ -1017,12 +1120,25 @@
       45: "🤠 Wat een mooie cowboyhoeden!",
       46: "☀️ Nog even wachten! Zonnetje 5 is van jou!",
       47: "🚂 Daar is PePeRu!",
-      48: "🏆 PePeRu is terug! Je hebt alle 6 zonnetjes!"
+      48: "🏆 PePeRu is terug! Je hebt alle 6 zonnetjes!",
+      49: "✈️ Welkom in Brazzaville!",
+      50: "📷 Het reisboek begint! Je hebt fotosticker 1!",
+      51: "✏️ De eerste tekening is klaar!",
+      52: "📷 Wat een brede rivier! Je hebt fotosticker 2!",
+      53: "🌳 Op naar het regenwoud!",
+      54: "📷 Een olifantenspoor! Fotosticker 3 is van jou!",
+      55: "🐦 Wat een mooie vogel!",
+      56: "📷 Een bosolifant! Je hebt fotosticker 4!",
+      57: "💨 Waar is de tekening gebleven?",
+      58: "📷 De tekening is weer heel! Fotosticker 5 is van jou!",
+      59: "📚 Het reisboek is bijna klaar!",
+      60: "🏆 Het reisboek is klaar! Je hebt alle 6 fotostickers!"
     };
 
     const CRYSTAL_CHAPTERS = [15, 17, 19, 21, 22, 24];
     const STAR_CHAPTERS = [26, 28, 30, 32, 34, 36];
     const SUN_CHAPTERS = [38, 40, 42, 44, 46, 48];
+    const PHOTO_CHAPTERS = [50, 52, 54, 56, 58, 60];
     const STORAGE_KEY = 'julia_leesavontuur_progress_v1';
 
     // DOM Elements
@@ -1030,7 +1146,8 @@
     const tab2Btn = document.getElementById('tab2Btn');
     const tab3Btn = document.getElementById('tab3Btn');
     const tab4Btn = document.getElementById('tab4Btn');
-    const tabButtons = [tab1Btn, tab2Btn, tab3Btn, tab4Btn];
+    const tab5Btn = document.getElementById('tab5Btn');
+    const tabButtons = [tab1Btn, tab2Btn, tab3Btn, tab4Btn, tab5Btn];
     const crystalBar = document.getElementById('crystalBar');
     const crystalLabel = document.getElementById('crystalLabel');
     const crystalsContainer = document.getElementById('crystalsContainer');
@@ -1040,9 +1157,13 @@
     const sunBar = document.getElementById('sunBar');
     const sunLabel = document.getElementById('sunLabel');
     const sunsContainer = document.getElementById('sunsContainer');
+    const photoBar = document.getElementById('photoBar');
+    const photoLabel = document.getElementById('photoLabel');
+    const photosContainer = document.getElementById('photosContainer');
     const resetProgressBtn = document.getElementById('resetProgressBtn');
     const resetStarProgressBtn = document.getElementById('resetStarProgressBtn');
     const resetSunProgressBtn = document.getElementById('resetSunProgressBtn');
+    const resetPhotoProgressBtn = document.getElementById('resetPhotoProgressBtn');
     const storyGrid = document.getElementById('storyGrid');
     const storyEl = document.getElementById('story');
     const storyBadge = document.getElementById('storyBadge');
@@ -1067,6 +1188,8 @@
     let running = false;
     let stepTimerId = null;
     let eatTimerId = null;
+    let danceTimerId = null;
+    let danceBaseTransform = '';
     let speed = parseInt(speedSlider.value, 10);
     let completedChapters = loadCompleted();
 
@@ -1111,6 +1234,7 @@
       updateRewardBar(crystalsContainer, crystalLabel, 'Lichtkristallen', justUnlockedNr);
       updateRewardBar(starsContainer, starLabel, 'Toversterren', justUnlockedNr);
       updateRewardBar(sunsContainer, sunLabel, 'Zonnetjes', justUnlockedNr);
+      updateRewardBar(photosContainer, photoLabel, 'Fotostickers', justUnlockedNr);
     }
 
     function renderStoryButtons() {
@@ -1143,6 +1267,7 @@
       crystalBar.classList.toggle('visible', tabNr === 2);
       starBar.classList.toggle('visible', tabNr === 3);
       sunBar.classList.toggle('visible', tabNr === 4);
+      photoBar.classList.toggle('visible', tabNr === 5);
 
       if (autoLoadFirst) {
         const firstNr = (tabNr - 1) * 12 + 1;
@@ -1209,8 +1334,8 @@
       const el = chars[idx];
       const wrapRect = wrapEl.getBoundingClientRect();
       const rect = el.getBoundingClientRect();
-      const x = rect.left - wrapRect.left + rect.width / 2;
-      const y = rect.top - wrapRect.top + rect.height / 2;
+      const x = rect.left - wrapRect.left - wrapEl.clientLeft - pacmanEl.offsetWidth / 2 - 4;
+      const y = rect.top - wrapRect.top - wrapEl.clientTop + rect.height / 2;
       return { x, y, el };
     }
 
@@ -1231,6 +1356,7 @@
       if (currentStory === 24) return 1;
       if (currentStory === 36) return 25;
       if (currentStory === 48) return 37;
+      if (currentStory === 60) return 49;
       return currentStory + 1;
     }
 
@@ -1243,7 +1369,7 @@
       completedChapters.add(currentStory);
       saveCompleted();
 
-      const unlockedNow = [...CRYSTAL_CHAPTERS, ...STAR_CHAPTERS, ...SUN_CHAPTERS].includes(currentStory) && !wasCompleted
+      const unlockedNow = [...CRYSTAL_CHAPTERS, ...STAR_CHAPTERS, ...SUN_CHAPTERS, ...PHOTO_CHAPTERS].includes(currentStory) && !wasCompleted
         ? currentStory
         : null;
       updateRewardsUI(unlockedNow);
@@ -1330,6 +1456,12 @@
       running = false;
       clearTimeout(stepTimerId);
       clearTimeout(eatTimerId);
+      if (danceTimerId !== null) {
+        clearTimeout(danceTimerId);
+        danceTimerId = null;
+        pacmanEl.style.transform = danceBaseTransform;
+        pacmanEl.style.filter = 'none';
+      }
       pacmanEl.classList.add('paused');
     }
 
@@ -1371,13 +1503,14 @@
     }
 
     function pacmanDance() {
-      const baseTransform = pacmanEl.style.transform;
+      danceBaseTransform = pacmanEl.style.transform;
       pacmanEl.style.transition = 'transform 700ms ease, filter 700ms ease';
-      pacmanEl.style.transform = `${baseTransform} scale(1.7) rotate(720deg)`;
+      pacmanEl.style.transform = `${danceBaseTransform} scale(1.7) rotate(720deg)`;
       pacmanEl.style.filter = 'hue-rotate(180deg)';
-      setTimeout(() => {
-        pacmanEl.style.transform = baseTransform;
+      danceTimerId = setTimeout(() => {
+        pacmanEl.style.transform = danceBaseTransform;
         pacmanEl.style.filter = 'none';
+        danceTimerId = null;
       }, 900);
     }
 
@@ -1403,6 +1536,7 @@
     tab2Btn.addEventListener('click', () => setTab(2, true));
     tab3Btn.addEventListener('click', () => setTab(3, true));
     tab4Btn.addEventListener('click', () => setTab(4, true));
+    tab5Btn.addEventListener('click', () => setTab(5, true));
 
     function resetProgress() {
       completedChapters.clear();
@@ -1413,6 +1547,7 @@
     resetProgressBtn.addEventListener('click', resetProgress);
     resetStarProgressBtn.addEventListener('click', resetProgress);
     resetSunProgressBtn.addEventListener('click', resetProgress);
+    resetPhotoProgressBtn.addEventListener('click', resetProgress);
 
     startBtn.addEventListener('click', start);
     pauseBtn.addEventListener('click', pause);
