@@ -166,6 +166,10 @@ async function main() {
     }
     assert.match(data.spainChapters[0], /PePeRu woonde in Andalusië/);
     assert.match(data.spainChapters[0], /opa van alle vijf/);
+    assert.match(data.spainChapters[0], /sportieve pet achterstevoren, de klep naar achteren/);
+    assert.match(data.spainChapters[0], /Vooraan piepte een grijze haarlok/);
+    assert.match(data.spainChapters[2], /man met een pet achterstevoren/);
+    assert.match(data.spainChapters[10], /pet met de klep naar achteren.*grijze haarlok/);
     assert.match(data.spainChapters[0], /De kinderen kwamen hem bezoeken/);
     assert.match(data.spainChapters[7], /Bommie is onze oma.*ons alle vijf/);
     assert.ok(data.allStoryTexts.every(text => !/(oma|opa) van Julia en Louise/.test(text)));
