@@ -149,6 +149,8 @@ async function main() {
     assert.ok(data.adventureIntros.slice(1).every(text => /Noor/.test(text)));
     assert.match(data.adventureIntros[0], /Louise was een jaar ouder dan Julia/);
     assert.match(data.gardenChapters[0], /Bommie, de oma van Julia en Louise/);
+    assert.match(data.gardenChapters[0], /sliepen met mama op het gelijkvloers/);
+    assert.match(data.gardenChapters[0], /Papa werkte aan hun slaapkamer/);
     assert.ok(data.gardenChapters.filter(text => /\bBommie\b/.test(text)).length >= 4);
     for (const name of ['Elena', 'Robbe', 'Jaro']) {
       assert.match(data.spainChapters[0], new RegExp(`\\b${name}\\b`));
