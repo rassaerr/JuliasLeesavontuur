@@ -4,7 +4,7 @@ Een leesavontuur met Pac-Man, losse verhalen en vier avonturen van elk twaalf ho
 
 - **Het Geheim van de 6 Lichtkristallen**: verzamel zes lichtkristallen.
 - **De Tuin van de Wensboom**: help anderen en verdien zes toversterren.
-- **Waar is PePeRu? Avontuur in Andalusië**: zoek PePeRu en verzamel zes zonnetjes.
+- **Avontuur in Spanje**: zoek PePeRu en verzamel zes zonnetjes.
 - **De vijf in Congo**: maak een reisboek en verzamel zes fotostickers.
 
 Kies zelf de leessnelheid en druk op Pauze als je meer tijd nodig hebt.
