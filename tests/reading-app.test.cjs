@@ -123,6 +123,7 @@ async function main() {
       photoSlots: [...photosContainer.querySelectorAll('[data-chapter]')].map(e => Number(e.dataset.chapter)),
       adventureTexts: Object.values(stories).slice(12).concat(Object.values(celebrationTexts).slice(12)),
       adventureIntros: [13, 25, 37].map(n => stories[n]),
+      crystalChapters: Object.values(stories).slice(12, 24),
       gardenChapters: Object.values(stories).slice(24, 36),
       spainChapters: Object.values(stories).slice(36, 48),
       congoChapters: Object.values(stories).slice(48, 60),
@@ -141,7 +142,11 @@ async function main() {
     assert.deepEqual(data.sunSlots, data.suns);
     assert.deepEqual(data.photoSlots, data.photos);
     assert.ok(data.adventureTexts.every(text => !/\bLina\b/.test(text)), 'Louise replaces Lina in the adventures');
-    assert.ok(data.adventureIntros.every(text => /Julia/.test(text) && /zus Louise/.test(text) && /Noor/.test(text)));
+    assert.ok(data.adventureIntros.every(text => /Julia/.test(text) && /zus Louise/.test(text)));
+    assert.match(data.adventureIntros[0], /nichtje Elena/);
+    assert.ok(data.crystalChapters.every(text => !/\bNoor\b/.test(text)));
+    assert.ok(data.crystalChapters.filter(text => /\bElena\b/.test(text)).length >= 3);
+    assert.ok(data.adventureIntros.slice(1).every(text => /Noor/.test(text)));
     assert.match(data.adventureIntros[0], /Louise was een jaar ouder dan Julia/);
     assert.match(data.gardenChapters[0], /Bommie, de oma van Julia en Louise/);
     assert.ok(data.gardenChapters.filter(text => /\bBommie\b/.test(text)).length >= 4);
