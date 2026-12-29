@@ -96,6 +96,8 @@ async function main() {
     await setWidth(1440);
     await send('Page.navigate', { url: pathToFileURL(join(__dirname, '..', 'index.html')).href });
     await waitFor("document.readyState === 'complete' && document.querySelectorAll('.story-btn').length === 12");
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('.tabs [role=tab]')].map(tab => tab.id)"),
+      ['tab1Btn', 'tab4Btn', 'tab2Btn', 'tab5Btn', 'tab3Btn', 'tab6Btn']);
     await waitForPlacement();
     assertOpeningVisible(await evaluate(openingGeometry));
     assertOpeningVisible(await evaluate(`(() => { startBtn.click(); return ${openingGeometry}; })()`));

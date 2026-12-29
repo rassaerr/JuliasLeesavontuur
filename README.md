@@ -2,10 +2,10 @@
 
 Een leesavontuur met Pac-Man, losse verhalen en vijf avonturen van elk twaalf hoofdstukken:
 
-- **Het Geheim van de 6 Lichtkristallen**: verzamel zes lichtkristallen.
-- **De Tuin van de Wensboom**: help anderen en verdien zes toversterren.
 - **Avontuur in Spanje**: zoek PePeRu en verzamel zes zonnetjes.
+- **Het Geheim van de 6 Lichtkristallen**: verzamel zes lichtkristallen.
 - **De vijf in Congo**: maak een reisboek en verzamel zes fotostickers.
+- **De Tuin van de Wensboom**: help anderen en verdien zes toversterren.
 - **Bommie zingt in Leuven**: help Bommie naar haar concert en verzamel zes muzieknoten.
 
 Kies zelf de leessnelheid en druk op Pauze als je meer tijd nodig hebt.

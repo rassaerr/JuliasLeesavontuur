@@ -496,24 +496,24 @@
       <button id="tab1Btn" class="tab-btn active" role="tab" aria-selected="true">
         🌈 Losse verhalen (1–12)
       </button>
-      <button id="tab2Btn" class="tab-btn" role="tab" aria-selected="false">
-        💎 Het Geheim van de 6 Lichtkristallen (13–24)
-      </button>
-      <button id="tab3Btn" class="tab-btn" role="tab" aria-selected="false">
-        ⭐ De Tuin van de Wensboom (25–36)
-      </button>
       <button id="tab4Btn" class="tab-btn" role="tab" aria-selected="false">
         ☀️ Avontuur in Spanje (37–48)
       </button>
+      <button id="tab2Btn" class="tab-btn" role="tab" aria-selected="false">
+        💎 Het Geheim van de 6 Lichtkristallen (13–24)
+      </button>
       <button id="tab5Btn" class="tab-btn" role="tab" aria-selected="false">
         📷 De vijf in Congo (49–60)
+      </button>
+      <button id="tab3Btn" class="tab-btn" role="tab" aria-selected="false">
+        ⭐ De Tuin van de Wensboom (25–36)
       </button>
       <button id="tab6Btn" class="tab-btn" role="tab" aria-selected="false">
         🎵 Bommie zingt in Leuven (61–72)
       </button>
     </div>
 
-    <!-- Crystal Progress Bar (shown on Tab 2) -->
+    <!-- Crystal Progress Bar -->
     <div id="crystalBar" class="crystal-bar" aria-label="Voortgang lichtkristallen">
       <span class="crystal-label" id="crystalLabel">Lichtkristallen: 0 / 6</span>
       <div class="crystals" id="crystalsContainer">
@@ -527,7 +527,7 @@
       <button id="resetProgressBtn" class="reset-progress-btn" title="Wis alle uitgelezen verhalen en beloningen">Wis alle voortgang</button>
     </div>
 
-    <!-- Star Progress Bar (shown on Tab 3) -->
+    <!-- Star Progress Bar -->
     <div id="starBar" class="crystal-bar" aria-label="Voortgang toversterren">
       <span class="crystal-label" id="starLabel">Toversterren: 0 / 6</span>
       <div class="crystals" id="starsContainer">
@@ -541,7 +541,7 @@
       <button id="resetStarProgressBtn" class="reset-progress-btn" title="Wis alle uitgelezen verhalen en beloningen">Wis alle voortgang</button>
     </div>
 
-    <!-- Sun Progress Bar (shown on Tab 4) -->
+    <!-- Sun Progress Bar -->
     <div id="sunBar" class="crystal-bar" aria-label="Voortgang zonnetjes">
       <span class="crystal-label" id="sunLabel">Zonnetjes: 0 / 6</span>
       <div class="crystals" id="sunsContainer">
@@ -555,7 +555,7 @@
       <button id="resetSunProgressBtn" class="reset-progress-btn" title="Wis alle uitgelezen verhalen en beloningen">Wis alle voortgang</button>
     </div>
 
-    <!-- Photo Progress Bar (shown on Tab 5) -->
+    <!-- Photo Progress Bar -->
     <div id="photoBar" class="crystal-bar" aria-label="Voortgang fotostickers">
       <span class="crystal-label" id="photoLabel">Fotostickers: 0 / 6</span>
       <div class="crystals" id="photosContainer">
@@ -569,7 +569,7 @@
       <button id="resetPhotoProgressBtn" class="reset-progress-btn" title="Wis alle uitgelezen verhalen en beloningen">Wis alle voortgang</button>
     </div>
 
-    <!-- Music Progress Bar (shown on Tab 6) -->
+    <!-- Music Progress Bar -->
     <div id="musicBar" class="crystal-bar" aria-label="Voortgang muzieknoten">
       <span class="crystal-label" id="musicLabel">Muzieknoten: 0 / 6</span>
       <div class="crystals" id="musicContainer">
@@ -1269,6 +1269,7 @@
     const tab4Btn = document.getElementById('tab4Btn');
     const tab5Btn = document.getElementById('tab5Btn');
     const tab6Btn = document.getElementById('tab6Btn');
+    // Keep this array in story-number order, independent of the displayed tab order.
     const tabButtons = [tab1Btn, tab2Btn, tab3Btn, tab4Btn, tab5Btn, tab6Btn];
     const crystalBar = document.getElementById('crystalBar');
     const crystalLabel = document.getElementById('crystalLabel');
