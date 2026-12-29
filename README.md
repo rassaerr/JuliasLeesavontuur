@@ -1,9 +1,10 @@
 # JuliasLeesavontuur
 
-Een leesavontuur met Pac-Man, losse verhalen en twee avonturen van elk twaalf hoofdstukken:
+Een leesavontuur met Pac-Man, losse verhalen en drie avonturen van elk twaalf hoofdstukken:
 
 - **Het Geheim van de 6 Lichtkristallen**: verzamel zes lichtkristallen.
 - **De Tuin van de Wensboom**: help anderen en verdien zes toversterren.
+- **Waar is PePeRu? Avontuur in Andalusië**: zoek PePeRu en verzamel zes zonnetjes.
 
 Kies zelf de leessnelheid en druk op Pauze als je meer tijd nodig hebt.
 Uitgelezen verhalen en beloningen worden in de browser opgeslagen. De knop

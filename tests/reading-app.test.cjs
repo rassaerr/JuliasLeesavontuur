@@ -90,18 +90,22 @@ async function main() {
       messages: Object.keys(celebrationTexts).map(Number),
       crystals: CRYSTAL_CHAPTERS,
       stars: STAR_CHAPTERS,
+      suns: SUN_CHAPTERS,
       crystalSlots: [...crystalsContainer.querySelectorAll('[data-chapter]')].map(e => Number(e.dataset.chapter)),
       starSlots: [...starsContainer.querySelectorAll('[data-chapter]')].map(e => Number(e.dataset.chapter)),
+      sunSlots: [...sunsContainer.querySelectorAll('[data-chapter]')].map(e => Number(e.dataset.chapter)),
       newStories: Object.values(stories).slice(24).map(s => s.trim().split(/\\s+/).length)
     })`);
-    const ids = Array.from({ length: 36 }, (_, i) => i + 1);
+    const ids = Array.from({ length: 48 }, (_, i) => i + 1);
     assert.deepEqual(data.ids, ids);
     assert.deepEqual(data.meta, ids);
     assert.deepEqual(data.messages, ids);
     assert.deepEqual(data.crystals, [15, 17, 19, 21, 22, 24]);
     assert.deepEqual(data.stars, [26, 28, 30, 32, 34, 36]);
+    assert.deepEqual(data.suns, [38, 40, 42, 44, 46, 48]);
     assert.deepEqual(data.crystalSlots, data.crystals);
     assert.deepEqual(data.starSlots, data.stars);
+    assert.deepEqual(data.sunSlots, data.suns);
     assert.ok(data.newStories.every(count => count >= 40 && count <= 85), 'New chapters should be short');
 
     await evaluate("localStorage.setItem(STORAGE_KEY, JSON.stringify([15, 17, 19, 21, 22, 24])); location.reload()");
@@ -143,8 +147,36 @@ async function main() {
     assert.equal(await evaluate("storyBadge.textContent.includes('Verhaal 25')"), true);
     assert.equal(await evaluate("tab3Btn.getAttribute('aria-selected')"), 'true');
 
+    await evaluate("tab4Btn.click()");
+    assert.equal(await evaluate("storyGrid.querySelectorAll('.story-btn').length"), 12);
+    assert.equal(await evaluate("sunLabel.textContent"), 'Zonnetjes: 0 / 6');
+    assert.equal(await evaluate("storyBadge.textContent.includes('Verhaal 37')"), true);
+    await evaluate("nextIndex = chars.length - 1; startBtn.click()");
+    await waitFor("celebrationBanner.classList.contains('visible')");
+    assert.equal(await evaluate("sunLabel.textContent"), 'Zonnetjes: 0 / 6');
+    await evaluate("nextStoryBtn.click()");
+    assert.equal(await evaluate("storyBadge.textContent.includes('Verhaal 38')"), true);
+
+    for (let i = 0; i < data.suns.length; i++) {
+      const chapter = data.suns[i];
+      await evaluate(`loadStory(${chapter}); nextIndex = chars.length - 1; startBtn.click()`);
+      await waitFor("celebrationBanner.classList.contains('visible')");
+      assert.equal(await evaluate("sunLabel.textContent"), `Zonnetjes: ${i + 1} / 6`);
+      assert.equal(await evaluate(`sunsContainer.querySelector('[data-chapter="${chapter}"]').classList.contains('just-unlocked')`), true);
+    }
+    await evaluate("loadStory(48); nextIndex = chars.length - 1; startBtn.click()");
+    await waitFor("celebrationBanner.classList.contains('visible')");
+    assert.equal(await evaluate("sunLabel.textContent"), 'Zonnetjes: 6 / 6');
+    assert.equal(await evaluate("sunsContainer.querySelector('[data-chapter=\"48\"]').classList.contains('just-unlocked')"), false);
+    assert.equal(await evaluate("nextStoryBtn.textContent"), 'Terug naar verhaal 37 ↺');
+    await evaluate("nextStoryBtn.click()");
+    assert.equal(await evaluate("storyBadge.textContent.includes('Verhaal 37')"), true);
+    assert.equal(await evaluate("tab4Btn.getAttribute('aria-selected')"), 'true');
+
     await evaluate("location.reload()");
     await waitFor("document.readyState === 'complete' && document.querySelectorAll('.story-btn').length === 12");
+    await evaluate("tab4Btn.click()");
+    assert.equal(await evaluate("sunLabel.textContent"), 'Zonnetjes: 6 / 6');
     await evaluate("tab3Btn.click()");
     assert.equal(await evaluate("starLabel.textContent"), 'Toversterren: 6 / 6');
     await evaluate("tab2Btn.click()");
@@ -162,9 +194,13 @@ async function main() {
     assert.equal(await evaluate("tab2Btn.getAttribute('aria-selected')"), 'true');
 
     await setWidth(390);
-    await evaluate("tab3Btn.click()");
+    await evaluate("tab4Btn.click()");
     assert.equal(await evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), true);
-    await evaluate("resetStarProgressBtn.click()");
+    await setWidth(320);
+    assert.equal(await evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), true);
+    await evaluate("resetSunProgressBtn.click()");
+    assert.equal(await evaluate("sunLabel.textContent"), 'Zonnetjes: 0 / 6');
+    await evaluate("tab3Btn.click()");
     assert.equal(await evaluate("starLabel.textContent"), 'Toversterren: 0 / 6');
     await evaluate("tab2Btn.click()");
     assert.equal(await evaluate("crystalLabel.textContent"), 'Lichtkristallen: 0 / 6');
